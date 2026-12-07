@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Normalisation Detective · Topic 6 Part 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Exo+2:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2fc;--sf:#fff;--ink:#1a1640;--mu:#5d5a8a;--ln:#d9d3f2;--E:#0089b5;--A:#0c9a5e;--K:#b97d00;--R:#d6179c;--V:#7a45ff;--O:#e8731a;--gl:rgba(100,80,210,.07);--g1:linear-gradient(100deg,#19cde8,#8a5cff 55%,#ff3bb5);color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font:400 16px/1.6 'Exo 2',system-ui,sans-serif;color:var(--ink);background-color:#f6f4fd;background-image:radial-gradient(900px 500px at 8% -5%,rgba(138,92,255,.16),transparent 60%),radial-gradient(800px 520px at 100% 30%,rgba(255,59,181,.10),transparent 60%),radial-gradient(700px 400px at 40% 0%,rgba(25,205,232,.12),transparent 60%),linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:auto,auto,30px 30px,30px 30px;background-attachment:fixed;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(90,70,200,.025) 0 1px,transparent 1px 3px)}
+h1,h2,h3,.b,.b2,.lv,.chip,.pill,.rank,.stamp,.big,.node,.rk,.verdict b{font-family:Orbitron,'Exo 2',sans-serif}
+.mono,.xpl,.meta,.bub .who,th,small,.nm,label.f,legend{font-family:'Share Tech Mono',ui-monospace,monospace}
+h2{font-size:24px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px;text-shadow:2px 0 rgba(255,59,181,.35),-2px 0 rgba(25,205,232,.45)}
+h3{font-size:16px;letter-spacing:.03em;font-weight:700;margin:0 0 6px}
+.lv{display:inline-block;background:var(--g1);color:#0d0a2e;font-weight:800;border-radius:3px;letter-spacing:.06em;padding:0 8px;font-size:12px;margin-left:4px;vertical-align:3px}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:240px 1fr;min-height:100vh}.app>*{min-width:0}
+nav{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-right:1px solid var(--ln);box-shadow:6px 0 30px -14px rgba(138,92,255,.35);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand h1{margin:0;font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-shadow:1px 0 rgba(255,59,181,.4),-1px 0 rgba(25,205,232,.5)}
+nav small{display:block;color:var(--mu);font-size:12px;line-height:1.3;margin-top:4px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;color:var(--ink);padding:9px 10px;border-radius:2px;font:inherit;font-size:15px;cursor:pointer;transition:transform .18s,background .18s,border-color .18s;--c:var(--V)}
+nav button:hover{background:rgba(0,150,199,.08);transform:translateX(5px);border-left-color:var(--c)}
+nav button.on{background:linear-gradient(90deg,rgba(25,205,232,.22),transparent);font-weight:700;border-left-color:var(--V)}
+nav button i{width:10px;height:10px;flex:none;background:var(--c);transform:rotate(45deg)}
+nav button .ck{margin-left:auto;color:var(--A);font-weight:700}
+#prof{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px;border:1px solid var(--ln);border-radius:3px;background:#fff;font-size:13px;line-height:1.3}#prof:empty{display:none}
+main{padding:26px clamp(14px,3vw,36px) 120px;max-width:1040px;width:100%;position:relative;z-index:2}
+main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card,.brief,dialog{background:linear-gradient(var(--E),var(--E)) top left/16px 2px no-repeat,linear-gradient(var(--E),var(--E)) top left/2px 16px no-repeat,linear-gradient(var(--R),var(--R)) bottom right/16px 2px no-repeat,linear-gradient(var(--R),var(--R)) bottom right/2px 16px no-repeat,rgba(255,255,255,.96);border:1px solid var(--ln);border-radius:3px;box-shadow:0 14px 30px -18px rgba(90,70,200,.4)}
+.card{padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.grid .card{margin:0;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:2px;position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 40%,var(--ln));transition:transform .25s,box-shadow .25s,border-color .25s}
+.grid .card:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 18px 34px -14px var(--c)}
+.grid .card::after{content:"";position:absolute;right:10px;top:8px;width:30px;height:30px;background:linear-gradient(135deg,transparent 50%,var(--c) 50%);opacity:.25}
+.ic{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:4px;margin-bottom:8px;color:#fff;background:var(--c);font:800 18px Orbitron,sans-serif;box-shadow:0 8px 16px -6px var(--c)}
+.mu{color:var(--mu)}.big{font-size:32px;font-weight:800;margin:2px 0}
+.b,.b2{font:800 12.5px Orbitron,sans-serif;letter-spacing:.05em;text-transform:uppercase;border:0;cursor:pointer;margin:4px 6px 4px 0}
+.b{background:var(--g1);background-size:160% 100%;color:#0d0a2e;padding:11px 20px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:transform .15s,filter .2s,background-position .4s}
+.b:hover{filter:brightness(1.06) drop-shadow(0 4px 8px rgba(138,92,255,.5));background-position:100% 0;transform:translateY(-2px)}
+.b:disabled{filter:grayscale(1);opacity:.5;cursor:not-allowed;transform:none}
+.b2{background:#fff;color:var(--E);border:1px solid var(--E);border-radius:2px;padding:8px 14px;font-weight:700;transition:transform .15s,box-shadow .2s,background .2s}.b2:hover{background:rgba(0,150,199,.14);box-shadow:0 0 14px rgba(0,150,199,.5);transform:translateY(-2px)}
+:focus-visible{outline:2px solid var(--K);outline-offset:2px}
+.brief{padding:22px 24px;margin-bottom:14px;display:flex;gap:18px;align-items:center;justify-content:space-between;border-color:color-mix(in srgb,var(--E) 50%,var(--ln))}
+.brief .bl{display:grid;gap:12px;flex:1;min-width:0}.brief .who{display:flex;align-items:center;gap:16px}.brief h2{font-size:22px;margin:0}
+.meta{color:var(--mu);font-size:14px}
+.xpbar{height:12px;background:repeating-linear-gradient(90deg,#e8e3fb 0 8px,#f2effc 8px 10px);border:1px solid var(--ln)}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#35e08a,#19cde8,#8a5cff,#ff3bb5);background-size:200% 100%;box-shadow:0 0 10px rgba(25,205,232,.6);transition:width .5s;animation:sh 3s linear infinite}
+@keyframes sh{to{background-position:200% 0}}
+.xpl{font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rank{display:inline-block;background:rgba(12,154,94,.12);color:var(--A);border:1px solid var(--A);border-radius:2px;padding:0 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.ava-lg svg{animation:bob 3.4s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(90,70,200,.35))}@keyframes bob{50%{transform:translateY(-7px)}}
+.dx{display:flex;gap:12px;align-items:flex-end;margin:10px 0}.dx svg{flex:none;animation:idle 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.dx.joy svg{animation:hop 1.1s ease-in-out infinite}
+.dx.oops svg{animation:shk .5s ease-in-out 2}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bub{position:relative;background:#fff;border:1px solid var(--E);border-radius:3px;padding:10px 14px;max-width:680px;box-shadow:0 8px 18px -10px var(--E);animation:pop .4s cubic-bezier(.3,1.5,.5,1) both;transform-origin:0 100%}
+.bub::before{content:"";position:absolute;left:-7px;bottom:16px;width:12px;height:12px;background:#fff;border-left:1px solid var(--E);border-bottom:1px solid var(--E);transform:rotate(45deg)}
+.bub .who{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--E)}.bub .who::after{content:" // ai buddy";color:var(--mu)}
+.dx.joy .bub,.dx.joy .bub::before{border-color:var(--A)}.dx.oops .bub,.dx.oops .bub::before{border-color:var(--R)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.path{list-style:none;display:flex;margin:14px 0;padding:0;overflow-x:auto}.path li{flex:1;min-width:64px;position:relative;text-align:center}
+.path li::before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:2px;background:var(--ln)}.path li:first-child::before{display:none}
+.path li.done::before,.path li.now::before{background:linear-gradient(90deg,#35e08a,#19cde8);box-shadow:0 0 8px rgba(25,205,232,.7)}
+.path button{background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0 4px;width:100%}
+.node{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;margin:1px auto 6px;background:#fff;border:2px solid var(--ln);color:var(--mu);font-weight:600;font-size:14px;position:relative;z-index:1;transition:transform .2s}
+.path button:hover .node{transform:scale(1.15)}
+.done .node{background:rgba(12,154,94,.18);border-color:var(--A);color:var(--A)}.now .node{background:rgba(0,150,199,.16);border-color:var(--E);color:var(--E);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,150,199,.7)}100%{box-shadow:0 0 0 14px rgba(0,150,199,0)}}
+.pill{display:inline-block;font-size:10.5px;padding:1px 11px;background:#f7f5ff;border:1px solid var(--ln);border-radius:2px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-top:8px}.pill.ok{background:rgba(12,154,94,.14);color:var(--A);border-color:var(--A)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border:1px solid var(--ln);border-radius:2px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.opt:hover:not(:disabled){transform:translateX(5px);border-color:var(--E);box-shadow:0 0 14px -4px var(--E)}
+.opt.wrong{border-color:var(--R);background:rgba(214,23,156,.08)}.opt.right{border-color:var(--A);background:rgba(12,154,94,.12)}
+.tg{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0;border:1px solid var(--ln);border-radius:2px;background:#fff;cursor:pointer}.tg:has(input:checked){border-color:var(--E);background:rgba(0,150,199,.12)}.tg input{accent-color:var(--E);width:18px;height:18px}
+.tg.right{border-color:var(--A);background:rgba(12,154,94,.12)}
+select,input[type=text]{font-family:'Share Tech Mono',monospace;font-size:15px;padding:8px 10px;border:1px solid var(--ln);border-radius:2px;background:#fff;color:var(--ink);max-width:100%}
+select:focus,input:focus{border-color:var(--E);box-shadow:0 0 0 3px rgba(0,150,199,.22)}
+.rowq{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--ln)}.rowq.wrong{background:rgba(214,23,156,.07)}.rowq.right{background:rgba(12,154,94,.08)}.rowq span{flex:1 1 320px}
+.fb{border-left:4px solid;animation:rise .4s both}.good{border-left-color:var(--A)}.bad{border-left-color:var(--R)}.fb.bad{animation:rise .4s both,shk2 .4s .1s}@keyframes shk2{30%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
+.verdict{display:flex;align-items:center;gap:10px;margin-bottom:6px}.verdict b{font-size:16px}
+.dtw{overflow:auto;border:1px solid var(--ln);border-radius:3px;background:#fff;margin:10px 0;box-shadow:inset 0 0 40px -28px var(--V)}
+.dtw .cap{font:12px 'Share Tech Mono',monospace;color:var(--mu);padding:6px 10px 0;letter-spacing:.06em;text-transform:uppercase}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{color:var(--E);font-size:12px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.dtw td{font-family:'Share Tech Mono',monospace;font-size:14.5px;white-space:nowrap}.pk{text-decoration:underline;text-decoration-thickness:2px}
+.lb th,.lb td{white-space:nowrap}.pager{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:14px 0 4px}.pager .b2{margin:2px;min-width:38px}.pager .b2:disabled{opacity:.4;cursor:not-allowed}.pager .pgn.on{background:var(--E);color:#fff}.pginfo{text-align:center;margin:4px 0 0;font-size:13px}tr.me{background:rgba(214,23,156,.1)}tbody tr:hover td{background:rgba(0,150,199,.06)}
+.rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:2px;background:#f1eeff;border:1px solid var(--ln);color:var(--mu);font-size:13px}.rk.r1{background:linear-gradient(135deg,#ffe14d,#ff9f1c);color:#0d0a2e;border-color:#ffe14d}.rk.r2{background:#c9d4ff;color:#0d0a2e}.rk.r3{background:#ff9a5a;color:#0d0a2e}
+.stamp{display:inline-block;font-size:15px;font-weight:700;color:var(--A);background:rgba(12,154,94,.1);border:2px solid var(--A);border-radius:2px;padding:0 12px;letter-spacing:.14em;transform:rotate(-3deg);animation:stamp .3s ease-out}
+@keyframes stamp{from{transform:scale(1.8) rotate(-3deg);opacity:0}to{transform:scale(1) rotate(-3deg);opacity:1}}
+label.f{display:block;margin:14px 0 4px;font-weight:700;font-size:15px}input[type=text].w,select.w{width:100%;max-width:420px}
+.avs{border:0;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:10px}.avs legend{font-weight:700;margin-bottom:6px;padding:0;font-size:15px}
+.avo{display:flex;flex-direction:column;align-items:center;padding:8px 10px;border:1px solid var(--ln);border-radius:4px;background:#fff;cursor:pointer;position:relative;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,border-color .2s}
+.avo input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.avo:hover{transform:translateY(-6px) scale(1.1) rotate(-2deg);border-color:var(--E);box-shadow:0 0 22px -2px var(--E)}
+.avo:has(input:checked){transform:scale(1.08);border-color:var(--R);background:rgba(214,23,156,.1);box-shadow:0 0 0 2px var(--R),0 0 26px -2px var(--R)}.avo:has(input:focus-visible){outline:3px solid var(--K)}
+.avo svg{border-radius:50%}
+dialog{max-width:400px;color:var(--ink)}dialog::backdrop{background:rgba(26,22,64,.45);backdrop-filter:blur(3px)}
+#xp{position:fixed;top:16px;right:16px;background:var(--g1);color:#0d0a2e;font:800 14px Orbitron,sans-serif;padding:8px 16px;border-radius:2px;display:none;z-index:90;box-shadow:0 8px 22px -6px var(--V);animation:rise .3s both}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1a1640;color:#fff;border:1px solid var(--E);border-radius:3px;padding:10px 16px;font-family:'Share Tech Mono',monospace;max-width:90vw;z-index:90;display:none}
+.campus{position:fixed;left:0;right:0;bottom:0;height:38vh;z-index:0;pointer-events:none}.campus svg{width:100%;height:100%;display:block}
+.campus .rl{animation:blink 2.4s ease-in-out infinite}.campus .rl:nth-of-type(2n){animation-delay:-1.2s}@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+.campus{position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:0;pointer-events:none}.campus svg{width:100%;height:100%;display:block}
+.campus .rl{animation:blink 2.4s ease-in-out infinite}.campus .rl:nth-of-type(2n){animation-delay:-1.2s}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+.campus .drone{animation:fly 26s linear infinite}@keyframes fly{from{transform:translateX(-120px)}to{transform:translateX(1720px)}}
+.campus .drone g{animation:hov 2s ease-in-out infinite}@keyframes hov{50%{transform:translateY(5px)}}
+.campus .cl{animation:drift 60s linear infinite alternate}@keyframes drift{to{transform:translateX(90px)}}
+.campus .wd{animation:blink 3.5s ease-in-out infinite}.campus .wd:nth-of-type(3n){animation-delay:-1s}.campus .wd:nth-of-type(3n+1){animation-delay:-2.3s}
+@media(max-width:760px){.campus{height:30vh;opacity:.8}}
+@media(prefers-reduced-motion:reduce){.campus *{animation:none!important}}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:80}
+.resulthead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.resulthead>svg{animation:hop 1.1s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(90,70,200,.3));flex:none}
+.streak{color:var(--K);border:1px solid var(--K);border-radius:2px;padding:0 10px;font:13px Orbitron,sans-serif}.pips{color:var(--K);letter-spacing:2px;margin-left:6px}
+.bdex{flex:none;align-self:flex-end;display:flex;align-items:flex-end;gap:8px;margin:0 0 -22px}.bdex .bub{max-width:190px;margin-bottom:70px;font-size:14px}.bdex svg{animation:hop 1.6s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(90,70,200,.3))}
+.brief{overflow:hidden}
+.grid .card::before{content:"";position:absolute;left:0;right:0;top:-100%;height:60%;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 22%,transparent),transparent);transition:top .7s}.grid .card:hover::before{top:130%}
+.dx.joy svg,.dx.think svg{transform-origin:50% 100%}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-12px) scale(.97,1.05)}70%{transform:translateY(0) scale(1.03,.96)}}
+@media(max-width:760px){.bdex{display:none}}
+.vwrap{position:relative;width:100%;aspect-ratio:16/9;background:#1a1640;border:1px solid var(--ln);border-radius:3px;overflow:hidden}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{background:rgba(0,150,199,.07);border-left:4px solid var(--E);padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:14.5px;margin:10px 0}
+.q{font-size:17px;font-weight:600;margin:4px 0 8px}
+@media(max-width:760px){.app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;overflow-x:auto;gap:4px;padding:10px;border:0;border-bottom:1px solid var(--ln)}nav .brand,nav #prof{display:none}nav button{width:auto;white-space:nowrap}.brief{flex-direction:column;align-items:flex-start}.campus{height:26vh;opacity:.7}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="xp"></div><div id="toast"></div>
+<dialog id="dl"><p id="dm"></p><button class="b2" id="dn">Cancel</button> <button class="b" id="dy">Yes, continue</button></dialog>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Paste the Google Apps Script Web App URL (ends with /exec) here. See Code.gs */
+const SHEET_URL='';  // tampal URL Web App (/exec) dari Apps Script di sini
+const LEVEL='T6P2',KEY='ndt6p2';
+const S0=()=>({u:null,xp:0,ok:0,tot:0,st:{},sent:0});
+let S=S0();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function ask(m,cb){$('#dm').textContent=m;$('#dl').showModal();$('#dn').onclick=()=>$('#dl').close();$('#dy').onclick=()=>{$('#dl').close();cb()}}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
+
+/* ---------- Avatars (original Malaysian student characters) and Dex ---------- */
+const AV=[
+ {bg:['#ff2bd6','#7a45ff'],sk:'#eebd92',k:'tudung',cl:'#2a1760'},
+ {bg:['#00f0ff','#2f6fdd'],sk:'#d9a272',k:'songkok',hair:'#0b0a1c'},
+ {bg:['#00ffc8','#0c9a5e'],sk:'#f8d9bd',k:'bob',hair:'#14122a'},
+ {bg:['#ff5a7a','#7a45ff'],sk:'#b87a4b',k:'beard',hair:'#1b1020'},
+ {bg:['#8a5cff','#19cde8'],sk:'#d9a272',k:'long',hair:'#2a1030'},
+ {bg:['#ffd23f','#e8731a'],sk:'#8d5a3b',k:'curly',hair:'#120c10',gl:1},
+ {bg:['#ff9a5a','#d6179c'],sk:'#eebd92',k:'short',hair:'#0f0f20',gl:1},
+ {bg:['#35e08a','#19cde8'],sk:'#f8d9bd',k:'tudung',cl:'#0c5a3a'}];
+function ava(i,sz=64){const a=AV[i]||AV[0],id='g'+i+'_'+sz+Math.floor(Math.random()*1e5);let back='',front='';
+ const top=a.k==='tudung'?a.cl:'#17123c';
+ if(a.k==='tudung')back=`<path d="M22 100Q18 60 27 40Q35 16 50 16Q65 16 73 40Q82 60 78 100Z" fill="${a.cl}"/>`;
+ if(a.k==='bob')back=`<path d="M28 58Q24 20 50 20Q76 20 72 58L68 62L32 62Z" fill="${a.hair}"/>`;
+ if(a.k==='long')back=`<path d="M27 80Q22 22 50 20Q78 22 73 80L66 84L34 84Z" fill="${a.hair}"/>`;
+ if(a.k==='curly')back=[[34,30],[44,24],[56,24],[66,30],[30,42],[70,42]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${a.hair}"/>`).join('');
+ if(a.k==='short')front=`<path d="M33 40Q34 24 50 24Q66 24 67 40Q58 32 50 33Q42 32 33 40Z" fill="${a.hair}"/>`;
+ if(a.k==='beard')front=`<path d="M33 40Q34 24 50 24Q66 24 67 40Q58 32 50 33Q42 32 33 40Z" fill="${a.hair}"/><path d="M34 52Q36 68 50 68Q64 68 66 52Q58 60 50 60Q42 60 34 52Z" fill="${a.hair}"/>`;
+ if(a.k==='bob')front=`<path d="M33 42Q38 30 50 30Q62 30 67 42Q56 36 50 37Q44 36 33 42Z" fill="${a.hair}"/>`;
+ if(a.k==='long')front=`<path d="M33 42Q38 29 50 29Q62 29 67 42Q56 35 50 36Q44 35 33 42Z" fill="${a.hair}"/>`;
+ if(a.k==='curly')front=`<path d="M34 38Q40 31 50 31Q60 31 66 38Q56 36 50 36Q44 36 34 38Z" fill="${a.hair}"/>`;
+ if(a.k==='songkok')front=`<path d="M33 40Q34 28 50 28Q66 28 67 40Q58 34 50 35Q42 34 33 40Z" fill="${a.hair}"/><path d="M34 34L36 20Q50 15 64 20L66 34Q50 29 34 34Z" fill="#111"/><path d="M35 30Q50 25 65 30" stroke="#ffd23f" stroke-width="1.6" fill="none"/>`;
+ if(a.k==='tudung')front=`<path d="M33 44Q34 28 50 28Q66 28 67 44Q66 34 50 34Q34 34 33 44Z" fill="${a.cl}"/>`;
+ const gl=a.gl?`<g fill="none" stroke="#14122a" stroke-width="1.6"><rect x="36" y="42" width="12" height="9" rx="3"/><rect x="52" y="42" width="12" height="9" rx="3"/><path d="M48 46H52"/></g>`:'';
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="avatar"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.bg[0]}"/><stop offset="1" stop-color="${a.bg[1]}"/></linearGradient><clipPath id="c${id}"><circle cx="50" cy="50" r="48"/></clipPath></defs><g clip-path="url(#c${id})"><rect width="100" height="100" fill="url(#${id})"/><path d="M10 100Q14 74 50 72Q86 74 90 100Z" fill="${top}"/>${back}<rect x="44" y="62" width="12" height="12" fill="${a.sk}"/><ellipse cx="50" cy="48" rx="17" ry="20" fill="${a.sk}"/>${front}<circle cx="43" cy="48" r="2.3" fill="#14122a"/><circle cx="57" cy="48" r="2.3" fill="#14122a"/><circle cx="43.8" cy="47.2" r=".8" fill="#00f0ff"/><circle cx="57.8" cy="47.2" r=".8" fill="#00f0ff"/>${gl}<path d="M44 58Q50 63 56 58" stroke="#7a2a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/></g><circle cx="50" cy="50" r="48" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"/></svg>`}
+function dex(sz=64,mood=''){const eye=mood==='joy'?'<path d="M27 37Q32 30 37 37M43 37Q48 30 53 37" stroke="#00f0ff" stroke-width="3" fill="none" stroke-linecap="round"/>':mood==='oops'?'<path d="M28 31L36 41M36 31L28 41M44 31L52 41M52 31L44 41" stroke="#ff3bb5" stroke-width="2.6" stroke-linecap="round"/>':mood==='think'?'<circle cx="32" cy="36" r="5" fill="#00f0ff"/><circle cx="48" cy="36" r="3.2" fill="#00f0ff"/>':'<circle cx="32" cy="36" r="5" fill="#00f0ff"/><circle cx="48" cy="36" r="5" fill="#00f0ff"/>';
+ const mouth=mood==='joy'?'<path d="M31 42Q40 52 49 42Z" fill="#00f0ff"/>':mood==='oops'?'<path d="M34 46Q40 41 46 46" stroke="#ff3bb5" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M34 44Q40 48 46 44" stroke="#00f0ff" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 80 80" aria-hidden="true"><line x1="40" y1="6" x2="40" y2="16" stroke="#7a45ff" stroke-width="3"/><circle cx="40" cy="6" r="4" fill="${mood==='oops'?'#ff3bb5':'#35e08a'}"/><rect x="14" y="16" width="52" height="40" rx="12" fill="#e9e4ff" stroke="#7a45ff" stroke-width="3"/><rect x="21" y="25" width="38" height="22" rx="8" fill="#17123c"/>${eye}${mouth}<rect x="26" y="58" width="28" height="16" rx="5" fill="#8a5cff"/><circle cx="40" cy="66" r="3" fill="#35e08a"/></svg>`}
+function bubble(t,mood=''){return `<div class="dx ${mood}">${dex(64,mood)}<div class="bub"><span class="who">DEX</span>${t}</div></div>`}
+
+/* ---------- Data tables ---------- */
+const tbl=(cap,cols,rows,pk=[])=>`<div class="dtw"><div class="cap">${esc(cap)}</div><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${pk.includes(i)?'pk':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const CR_COLS=['Customer_No','CName','Property_No','PAddress','RentStart','RentFinish','Rent','Owner_No','OName'];
+const T_UNF=tbl('Customer_Rental (unnormalised, primary key: Customer_No)',CR_COLS,[
+ ['CR76','John Kay','PG4','6 Lawrence St','1-Jul-94','31-Aug-96','350','CO40','Tina Murphy'],
+ ['','','PG16','5 Novar Dr','1-Sep-96','1-Sep-98','450','CO93','Tony Shaw'],
+ ['CR56','Aline Stewart','PG4','6 Lawrence St','1-Sep-92','10-Jun-94','350','CO40','Tina Murphy'],
+ ['','','PG36','2 Manor Rd','10-Oct-94','1-Dec-95','375','CO93','Tony Shaw'],
+ ['','','PG16','5 Novar Dr','1-Jan-96','10-Aug-96','450','CO93','Tony Shaw']],[0]);
+const T_1NF=tbl('Customer_Rental (1NF, composite key: Customer_No + Property_No)',['Customer_No','Property_No','CName','PAddress','RentStart','RentFinish','Rent','Owner_No','OName'],[
+ ['CR76','PG4','John Kay','6 Lawrence St','1-Jul-94','31-Aug-96','350','CO40','Tina Murphy'],
+ ['CR76','PG16','John Kay','5 Novar Dr','1-Sep-96','1-Sep-98','450','CO93','Tony Shaw'],
+ ['CR56','PG4','Aline Stewart','6 Lawrence St','1-Sep-92','10-Jun-94','350','CO40','Tina Murphy'],
+ ['CR56','PG36','Aline Stewart','2 Manor Rd','10-Oct-94','1-Dec-95','375','CO93','Tony Shaw'],
+ ['CR56','PG16','Aline Stewart','5 Novar Dr','1-Jan-96','10-Aug-96','450','CO93','Tony Shaw']],[0,1]);
+const T_PO=tbl('Property_Owner (2NF, primary key: Property_No)',['Property_No','PAddress','Rent','Owner_No','OName'],[
+ ['PG4','6 Lawrence St','350','CO40','Tina Murphy'],['PG16','5 Novar Dr','450','CO93','Tony Shaw'],['PG36','2 Manor Rd','375','CO93','Tony Shaw']],[0]);
+const T_TEACH=tbl('Teaching (key: Student + Subject). Each lecturer teaches only one subject.',['Student','Subject','Lecturer'],[
+ ['Aiman','Maths','Dr Lee'],['Nabila','Maths','Dr Lee'],['Aiman','Physics','Dr Ravi'],['Hana','Physics','Dr Ravi']],[0,1]);
+const T_RENT=tbl('Rental (key: Customer_No + Property_No)',['Customer_No','Property_No','RentStart','RentFinish'],[
+ ['CR76','PG4','1-Jul-94','31-Aug-96'],['CR76','PG16','1-Sep-96','1-Sep-98'],['CR56','PG4','1-Sep-92','10-Jun-94'],['CR56','PG36','10-Oct-94','1-Dec-95'],['CR56','PG16','1-Jan-96','10-Aug-96']],[0,1]);
+const T_INS=tbl('StaffPropertyInspection (1NF, key: propertyNo + iDate)',['propertyNo','pAddress','iDate','iTime','comments','staffNo','sName','carReg'],[
+ ['PG4','6 Lawrence St, Glasgow','18-Oct-03','10:00','need to replace crockery','SG37','Ann Beech','M231 JGR'],
+ ['PG4','6 Lawrence St, Glasgow','22-Apr-04','09:00','in good order','SG14','David Ford','M533 HDR'],
+ ['PG4','6 Lawrence St, Glasgow','1-Oct-04','12:00','damp rot in bathroom','SG14','David Ford','N721 HFR'],
+ ['PG16','5 Novar Dr, Glasgow','22-Apr-04','13:00','replace living room carpet','SG14','David Ford','M533 HDR'],
+ ['PG16','5 Novar Dr, Glasgow','24-Oct-04','14:00','good condition','SG37','Ann Beech','M231 JGR']],[0,2]);
+
+/* ---------- Activities ---------- */
+const MCQ=(q,o,a,h,e)=>({t:'mcq',q,o,a,h,e}),MUL=(q,o,a,h,e)=>({t:'multi',q,o,a,h,e}),NUM=(q,a,h,e)=>({t:'num',q,a,h,e}),SEL=(q,rows,opts,h,e)=>({t:'sel',q,rows,opts,h,e});
+const ACT=[
+{id:'A',name:'UNF to 1NF',c:'#0089b5',intro:'New case file: the <b>Customer_Rental</b> table. It is unnormalised (UNF). Your job is to make every cell hold one value.',tab:T_UNF,steps:[
+ MCQ('Which group of columns is the <b>repeating group</b> under each customer?',['Customer_No and CName','Property_No to OName (the property and rental details)','Only the Rent column','There is no repeating group'],1,'Which columns get several rows under one Customer_No?','CR76 has two rentals and CR56 has three, so the property and rental details repeat under one customer. Customer_No and CName are written once.'),
+ NUM('When the table is in 1NF, how many rows will customer <b>CR56</b> have?',3,'Count the rentals of CR56.','CR56 rents PG4, PG36 and PG16, so each rental gets its own complete row: 3 rows.'),
+ SEL('Is each table in 1NF?',[
+  {l:'Name | Phone, with the row: Aiman | 012-111, 013-222',a:1},
+  {l:'Name | Phone, with the rows: Aiman | 012-111 and Aiman | 013-222',a:0},
+  {l:'The Customer_Rental table above, with empty cells under CR76 and CR56',a:1},
+  {l:'Customer_Rental after copying Customer_No and CName into every empty cell',a:0}],['In 1NF','Not in 1NF'],'Look for cells with two values, or gaps left by a repeating group.','1NF needs one value in every cell and no repeating group. Two phone numbers in one cell, or blank cells that depend on the row above, break it.'),
+ MCQ('<b>Method 1</b> makes the table 1NF by…',['Deleting the repeating group','Copying the missing details into every row of the repeating group','Adding a new primary key called ID','Moving all columns into one cell'],1,'Think about what fills the empty cells.','Method 1 fills the empty cells, so every row is complete. No data is deleted.'),
+ MCQ(`After Method 1, the table looks like this. What is the primary key now?${T_1NF}`,['Customer_No alone','Property_No alone','Customer_No + Property_No together','CName'],2,'Can one column alone tell the rows apart?','Customer_No repeats (CR76 twice) and Property_No repeats (PG4 twice), but the pair is unique. The key is composite.'),
+ MCQ('<b>Method 2</b> creates a Customer table and a second table for the rentals. Is the second table free of redundancy?',['Yes, nothing repeats any more','No, address, rent and owner details still repeat','Yes, because it has fewer columns','Only if CName is added back'],1,'Look at PG4. How many rows describe it?','PAddress, Rent and owner details repeat for every rental of the same property. That is why we continue to 2NF.')]},
+{id:'B',name:'2NF: Partial Dependency',c:'#d6179c',intro:'The table is in 1NF with a composite key. Now hunt for attributes that need only <b>part</b> of that key.',tab:T_1NF,steps:[
+ MCQ('A table is in <b>2NF</b> when it is in 1NF and…',['it has no partial dependency on the key','it has no foreign key','every column is a candidate key','it has only one row per customer'],0,'Recall the one extra rule 2NF adds.','2NF adds one rule: no partial dependency, meaning no attribute depends on only part of a composite key.'),
+ SEL('For the key (Customer_No, Property_No), what does each attribute need?',[
+  {l:'RentStart',a:0},{l:'RentFinish',a:0},{l:'CName',a:1},{l:'PAddress',a:2},{l:'Rent',a:2}],['Both key attributes (full dependency)','Only Customer_No (partial)','Only Property_No (partial)'],'Ask what you must know to look up each value.','A rental period belongs to one customer renting one property, so it needs both. The customer name needs only the customer. Address and rent need only the property.'),
+ MUL('Which attributes move out into a new table keyed by <b>Property_No</b>?',['PAddress','RentStart','Rent','Owner_No','OName','CName'],[0,2,3,4],'Which attributes are decided by the property alone?','PAddress, Rent, Owner_No and OName are all decided by Property_No. RentStart needs the customer too, and CName belongs with Customer_No.'),
+ MCQ('Which table is created for the partial dependency <b>Customer_No → CName</b>?',['Customer ( Customer_No, CName )','Customer ( CName, Property_No )','Rental ( CName, Rent )','Owner ( Owner_No, CName )'],0,'The determinant becomes the key of the new table.','The determinant Customer_No becomes the primary key of a new Customer table, with CName.'),
+ NUM('After the 2NF split, how many tables are there?',3,'One for customers, one for properties, and the rest.','Customer, Rental (Customer_No, Property_No, RentStart, RentFinish) and Property_Owner. That is 3 tables.'),
+ MCQ('<b>Property ( Property_No, PAddress, Rent )</b> has a single-attribute primary key and is in 1NF. Is it in 2NF?',['No, it needs a second key attribute','Yes, automatically','Only if Rent is removed','Only if it has a foreign key'],1,'How many parts can a one-attribute key have?','With a single-attribute key there is no smaller part to depend on, so the table is automatically in 2NF.')]},
+{id:'C',name:'3NF: Transitive Dependency',c:'#7a45ff',intro:'Property_Owner is in 2NF, yet something still repeats. Follow the chain of dependencies.',tab:T_PO,steps:[
+ MCQ('What is a <b>transitive dependency</b>?',['An attribute that depends on only part of the key','C depends on A only through a non-key attribute B (A → B → C)','Two rows with the same key','A column that is always NULL'],1,'Think about a chain with a middle step.','If A determines B and B determines C, then C depends on A only through B. B is not the key.'),
+ MCQ('In Property_Owner (key: Property_No), which chain is the transitive dependency?',['Property_No → Rent → PAddress','Property_No → Owner_No → OName','Owner_No → Property_No → Rent','OName → Owner_No → PAddress'],1,'Find an attribute, not the key, that decides another attribute.','Owner_No is not the key, yet it determines OName. So OName depends on Property_No only through Owner_No.'),
+ SEL('Name the kind of dependency in each case.',[
+  {l:'RentStart in a table keyed by (Customer_No, Property_No)',a:0},
+  {l:'CName in a table keyed by (Customer_No, Property_No)',a:1},
+  {l:'OName in Property_Owner, keyed by Property_No, through Owner_No',a:2},
+  {l:'RentFinish in a table keyed by (Customer_No, Property_No)',a:0}],['Full dependency','Partial dependency','Transitive dependency'],'Ask: whole key, part of the key, or a chain?','Full needs the whole key. Partial needs only part of a composite key. Transitive goes through a non-key attribute.'),
+ MCQ('What is the fix for the transitive dependency?',['Delete OName','Move Owner_No and OName into a new Owner table, and keep Owner_No in Property','Merge Property_Owner with Customer','Make OName the primary key'],1,'Where should the chain end up?','The chain moves out into its own table. Owner_No stays behind as a link.'),
+ MCQ('Why must <b>Owner_No</b> stay in the Property table?',['It is the foreign key that lets us join Property to Owner','Tables must have at least four columns','It becomes the primary key of Property','Otherwise PAddress is lost'],0,'How will we reconnect the two tables?','Owner_No is a foreign key. It links each property to its owner when we join the tables.'),
+ NUM('Tony Shaw owns PG16 and PG36. Before the split, in how many <b>rows</b> of Property_Owner is his name stored?',2,'Check the OName column.','Two rows hold Tony Shaw. After the split his name sits in one row of Owner, so one edit changes it everywhere.')]},
+{id:'D',name:'BCNF',c:'#e8731a',intro:'3NF is not always the end. BCNF looks at every <b>determinant</b>. Study the Teaching table.',tab:T_TEACH,steps:[
+ MCQ('The BCNF rule says every determinant must be a…',['foreign key','candidate key','repeating group','NULL value'],1,'Finish the sentence from the rule.','BCNF: every determinant must be a candidate key.'),
+ SEL('In Teaching, can each of these identify a row on its own?',[
+  {l:'Student + Subject',a:0},{l:'Lecturer',a:1},{l:'Student',a:1}],['A candidate key','Not a candidate key'],'Check for repeated values in the table.','Student + Subject is unique per row. Dr Lee appears twice and Aiman appears twice, so Lecturer and Student alone cannot identify a row.'),
+ MCQ('Each lecturer teaches only one subject, so Lecturer → Subject. Why does Teaching break BCNF?',['Subject is NULL','Lecturer is a determinant but not a candidate key','Student is repeated','The table has no foreign key'],1,'Which determinant has no right to be there?','Lecturer decides Subject, but one lecturer teaches many students, so Lecturer cannot identify a row.'),
+ MCQ('Which split fixes Teaching?',['Student_Lecturer ( Student, Lecturer ) and Lecturer_Subject ( Lecturer, Subject )','Student_Subject ( Student, Subject ) and Subject_Student ( Subject, Student )','Teaching ( Student ) and Teaching ( Lecturer )','No split is possible'],0,'The troublesome determinant becomes a key.','Lecturer becomes the key of Lecturer_Subject, so its determinant is a key. Student_Lecturer keeps the link.'),
+ NUM('How many rows does <b>Lecturer_Subject</b> have after the split?',2,'How many different lecturers appear?','Dr Lee and Dr Ravi, so 2 rows. The subject is now stored once per lecturer.'),
+ MCQ(`The Rental table is part of our 3NF design. Is it already in BCNF?${T_RENT}`,['Yes, no change is needed','No, RentFinish must move out','No, Customer_No must be removed','Only after adding a foreign key'],0,'Check whether any determinant lacks the right to identify a row.','Customer_No + Property_No, Customer_No + RentStart and Property_No + RentStart each identify a row, so every determinant is a candidate key.')]},
+{id:'E',name:'Property Inspection',c:'#0c9a5e',intro:'The big exercise. Take <b>StaffPropertyInspection</b> from UNF all the way to BCNF. Rules: a property is inspected only once on a given date, and a staff member uses one car per day.',tab:T_INS,steps:[
+ MCQ('In the UNF version, each property (such as PG4) has several inspections under it. Which columns form the <b>repeating group</b>?',['pAddress only','iDate, iTime, comments, staffNo, sName, carReg','propertyNo only','sName only'],1,'What repeats for every inspection of one property?','Every inspection brings its own date, time, comments, staff and car, so those columns repeat under one property.'),
+ MCQ('In 1NF, what is the primary key?',['propertyNo alone','iDate alone','propertyNo + iDate','staffNo + carReg'],2,'A property is inspected once on a given date.','propertyNo alone and iDate alone both repeat. Together they identify one inspection.'),
+ SEL('Name the dependency, or the problem, in each case.',[
+  {l:'propertyNo → pAddress',a:1},
+  {l:'(propertyNo, iDate) → iTime, comments',a:0},
+  {l:'staffNo → sName',a:2},
+  {l:'(iDate, staffNo) → carReg',a:3}],['Full dependency on the key','Partial dependency','Transitive dependency','A determinant that is not a candidate key'],'Compare each left side with the key (propertyNo, iDate).','propertyNo is part of the key, so pAddress is partial. staffNo is not a key and decides sName, so that is transitive. iDate + staffNo decides carReg but cannot identify a row, which matters for BCNF.'),
+ MCQ('Which new table fixes the <b>2NF</b> problem?',['Property ( propertyNo, pAddress )','Staff ( staffNo, sName )','StaffCar ( iDate, staffNo, carReg )','Comments ( comments )'],0,'Fix the partial dependency first.','propertyNo → pAddress is the partial dependency. It moves to Property, and propertyNo stays behind as a foreign key.'),
+ MCQ('Which new table fixes the <b>3NF</b> problem?',['Staff ( staffNo, sName ), with staffNo kept in PropertyInspection','Car ( carReg, sName )','Date ( iDate, iTime )','Property ( propertyNo, sName )'],0,'Now remove the chain.','staffNo → sName is transitive. It moves to Staff, and staffNo stays as a foreign key.'),
+ MCQ('Why does PropertyInspection <b>still break BCNF</b> after 3NF?',['iDate + staffNo determines carReg, but it is not a candidate key','sName is still there','propertyNo has no foreign key','The table has too few rows'],0,'Look for a determinant that cannot identify a row.','A staff member has one car on a given date, so iDate + staffNo → carReg. The key of the table is propertyNo + iDate, so this determinant is not a candidate key.'),
+ MCQ('Which design reaches <b>BCNF</b>?',['StaffCar ( iDate, staffNo, carReg ) and PropertyInspection without carReg','Delete carReg','Merge Staff and Property','Add an ID column and keep everything'],0,'Move the troublesome determinant into its own table.','StaffCar has the key iDate + staffNo, so its determinant is a key. PropertyInspection keeps propertyNo, iDate, iTime, comments, staffNo.'),
+ NUM('How many tables are in the <b>final BCNF design</b>?',4,'Property, Staff, and the two others.','Property, Staff, StaffCar and PropertyInspection: 4 tables linked by propertyNo and staffNo.')]},
+{id:'F',name:'Challenge Quiz',c:'#2a8fd6',intro:'Final briefing. Eight mixed questions from the whole of Part 2. Wrong answer? Think again and retry.',tab:'',steps:[
+ MCQ('Which normal form removes <b>repeating groups</b>?',['1NF','2NF','3NF','BCNF'],0,'Which is the first step?','1NF gives one value per cell and no repeating groups.'),
+ MCQ('A 1NF table has a <b>single-attribute</b> primary key. It is automatically in…',['2NF','3NF','BCNF','Nothing yet'],0,'Can a one-attribute key have a part?','There is no part of the key to depend on, so 2NF is automatic.'),
+ MCQ('A determines B, and B determines C, where B is not a key. What is this?',['Partial dependency','Repeating group','Transitive dependency','Candidate key'],2,'The middle step is a non-key attribute.','C depends on A through B. 3NF removes it.'),
+ MCQ('Why was CName moved out of Customer_Rental when going to 2NF?',['It depends on only Customer_No, part of the composite key','It depends on Owner_No','It is NULL in some rows','It repeats once'],0,'Which part of the key decides CName?','CName needs only Customer_No, which is a partial dependency.'),
+ MCQ('Which statement about the two methods of reaching 1NF is true?',['They lead to the same final tables after normalisation','Method 1 deletes data','Method 2 cannot be normalised further','Only Method 1 gives a primary key'],0,'Both start from the same facts.','Both methods end in the same set of tables after 2NF, 3NF and BCNF.'),
+ MCQ('After splitting a table, why keep the linking attribute in the original table?',['So the tables can still be joined with a foreign key','To make the table bigger','To avoid having a primary key','Because it is NULL'],0,'Think about getting the facts back together.','The kept attribute is a foreign key, so we can join the tables again.'),
+ MCQ('BCNF says every determinant must be a…',['Foreign key','Candidate key','Repeating group','Partial key'],1,'Recall the rule.','In BCNF every determinant is a candidate key.'),
+ MCQ('Which order is correct when normalising?',['UNF, 1NF, 2NF, 3NF, BCNF, re-checking after every split','BCNF, 3NF, 2NF, 1NF','3NF first, then 1NF','Any order works'],0,'Each form builds on the one before.','Each normal form includes the one before it, so go in order and re-check after every split.')],shuffle:1}
+];
+const totalSteps=()=>ACT.reduce((n,a)=>n+a.steps.length,0);
+const st=(id,i)=>(S.st[id]&&S.st[id][i])||null;
+const doneCnt=a=>a.steps.filter((_,i)=>st(a.id,i)&&st(a.id,i).ok).length;
+const actDone=a=>doneCnt(a)===a.steps.length;
+const allDone=()=>ACT.every(actDone);
+
+/* ---------- XP and ranks ---------- */
+const RANKS=[[0,'Rookie'],[200,'Analyst'],[480,'Inspector'],[740,'Chief Detective']];
+const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
+function gain(n){S.xp+=n;save();const e=$('#xp');e.textContent='+'+n+' XP';e.style.display='block';clearTimeout(gain.t);gain.t=setTimeout(()=>e.style.display='none',1300)}
+
+/* ---------- Views ---------- */
+let streak=0;let view='dash',aid=null,si=0,order={},mood='',lastFb='';
+function nav(){const items=[['dash','Dashboard','#7a45ff'],['vid','Video (optional)','#e8731a']].concat(ACT.map(a=>['A_'+a.id,a.id+'. '+a.name,a.c]),[['lb','Leaderboard','#b97d00']]);
+ return `<nav><div class="brand">${dex(44)}<div><h1>Normalisation Detective</h1><small>Topic 6 Part 2 · UTHM Pagoh</small></div></div>`+items.map(it=>{const id=it[0],on=((view==='act'||view==='res')&&'A_'+aid===id)||view===id;const a=id.startsWith('A_')?ACT.find(x=>x.id===id.slice(2)):null;return `<button class="${on?'on':''}" style="--c:${it[2]}" data-go="${id}"><i></i>${esc(it[1])}${a&&actDone(a)?'<span class="ck">✓</span>':''}</button>`}).join('')+(S.u?`<div id="prof">${ava(S.u.av,40)}<div><b>${esc(S.u.name)}</b><br>${esc(S.u.matric)} · ${esc(S.u.sec)}<br><span class="mu">${rankOf(S.xp)} · ${S.xp} XP</span></div></div>`:'<div id="prof"></div>')+`</nav>`}
+function render(){const m=!S.u?regView():view==='dash'?dashView():view==='lb'?lbView():view==='vid'?vidView():view==='res'?resView():actView();$('#app').innerHTML=(S.u?nav():'')+`<main style="${S.u?'':'grid-column:1/-1;margin:0 auto'}">${m}</main>`;bind();window.scrollTo(0,0)}
+function bind(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g.startsWith('A_')){openAct(g.slice(2))}else{view=g;render();if(g==='lb')loadLb()}});
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openAct(b.dataset.open))}
+function regView(){return `<h2>Register to begin <span class="lv">TOPIC 6 · PART 2</span></h2>${bubble('Welcome to Normalisation Detective. Enter your details and choose your avatar. You will solve cases about 1NF, 2NF, 3NF and BCNF, and your results go to your lecturer when everything is complete.')}
+ <div class="card"><label class="f" for="rn">Full name</label><input type="text" class="w" id="rn" autocomplete="off"><label class="f" for="rm">Matric number</label><input type="text" class="w" id="rm" placeholder="e.g. AI240123" autocomplete="off"><label class="f" for="rs">Section</label><select class="w" id="rs"><option value="">Select section…</option>${[1,2,3,4,5,6].map(n=>`<option>Sec ${n}</option>`).join('')}</select>
+ <fieldset class="avs"><legend>Choose your avatar</legend>${AV.map((_,i)=>`<label class="avo"><input type="radio" name="av" value="${i}" ${i===0?'checked':''}>${ava(i,64)}</label>`).join('')}</fieldset><button class="b" id="go">Start</button><span class="mu" id="re"></span></div>`}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='go'){const n=$('#rn').value.trim(),m=$('#rm').value.trim().toUpperCase(),s=$('#rs').value,av=+(document.querySelector('input[name=av]:checked')||{value:0}).value;
+ if(!n||!m||!s){$('#re').textContent=' Please fill in your name, matric number and section.';return}
+ S.u={name:n,matric:m,sec:s,av};save();view='dash';render()}});
+function dashView(){const dn=ACT.reduce((n,a)=>n+doneCnt(a),0),tt=totalSteps(),pc=Math.round(dn/tt*100);
+ return `<div class="brief"><div class="bl"><div class="who"><div class="ava-lg">${ava(S.u.av,84)}</div><div><h2>${esc(S.u.name)}</h2><div class="meta">${esc(S.u.matric)} · ${esc(S.u.sec)}</div><div style="margin-top:6px"><span class="rank">${rankOf(S.xp)}</span><span class="meta">${S.xp} XP</span></div></div></div>
+ <div><div class="xpbar"><i style="width:${pc}%"></i></div><div class="xpl"><span>${dn} of ${tt} clues solved</span><span>${S.tot?Math.round(S.ok/S.tot*100):0}% first-try accuracy</span></div></div>
+ <div>${allDone()?'<span class="stamp">CASE SOLVED</span> ':''}${allDone()?`<button class="b" id="snd">${S.sent?'Send again':'Send my results'}</button>`:''}<button class="b2" id="rst">Reset progress</button></div></div><div class="bdex">${dex(96,allDone()?'joy':'')}<div class="bub"><span class="who">DEX</span>${allDone()?'All cases closed!':dn?'Keep going, detective!':'Pick a case to start.'}</div></div></div>
+ ${bubble(allDone()?'Every case is closed. Excellent work. Check the leaderboard.':'Pick a case below. The video is optional. Work through A to F in order. If an answer is wrong I will give a hint, but never the answer, so keep trying.')}
+ <div class="grid">${ACT.map(a=>{const d=doneCnt(a),n=a.steps.length;return `<button class="card" style="--c:${a.c}" data-open="${a.id}"><span class="ic">${a.id}</span><h3>${esc(a.name)}</h3><span class="mu">${d} / ${n} clues</span><span class="pill ${d===n?'ok':''}">${d===n?'Solved':d?'In progress':'Open case'}</span></button>`}).join('')}</div>`}
+function openAct(id){aid=id;view='act';const a=ACT.find(x=>x.id===id);if(!order[id])order[id]=a.shuffle?shuf(a.steps.map((_,i)=>i)):a.steps.map((_,i)=>i);
+ const first=order[id].findIndex(k=>!(st(id,k)&&st(id,k).ok));si=first<0?0:first;mood='';lastFb='';render()}
+function actView(){const a=ACT.find(x=>x.id===aid),o=order[aid],k=o[si],s=a.steps[k],cur=st(aid,k),ok=cur&&cur.ok;
+ const path=`<ol class="path">${o.map((kk,i)=>{const c=st(aid,kk);return `<li class="${c&&c.ok?'done':i===si?'now':''}"><button data-step="${i}" aria-label="Clue ${i+1}"><span class="node">${c&&c.ok?'✓':i+1}</span></button></li>`}).join('')}</ol>`;
+ return `<h2>${esc(a.name)} <span class="lv">CASE ${a.id}</span></h2>${bubble(a.intro,mood)}${a.tab}${path}<div class="card"><div class="mu mono">CLUE ${si+1} / ${o.length}</div><div class="q">${s.q}</div><div id="body">${stepBody(s,k,ok)}</div><div id="act" style="margin-top:10px">${s.t==='mcq'?'':`<button class="b" id="chk" ${ok?'disabled':''}>Check</button>`}${ok?nextBtn(a):''}</div></div><div id="fb">${lastFb}</div>`}
+const nextBtn=a=>{const o=order[aid],nx=o.findIndex((kk,i)=>i>si&&!(st(aid,kk)&&st(aid,kk).ok)),any=o.findIndex(kk=>!(st(aid,kk)&&st(aid,kk).ok));return actDone(a)?`<button class="b" id="fin">Close the case</button>`:`<button class="b" id="nx">Next clue</button>`}
+function stepBody(s,k,ok){const sv=(st(aid,k)||{}).v;
+ if(s.t==='mcq'){const idx=(s.sh||(s.sh=shuf(s.o.map((_,i)=>i))));return idx.map(i=>`<button class="opt ${ok&&i===s.a?'right':''}" data-o="${i}" ${ok?'disabled':''}>${esc(s.o[i])}</button>`).join('')}
+ if(s.t==='multi'){return s.o.map((x,i)=>`<label class="tg ${ok&&s.a.includes(i)?'right':''}"><input type="checkbox" data-c="${i}" ${ok&&s.a.includes(i)?'checked':''} ${ok?'disabled':''}>${esc(x)}</label>`).join('')}
+ if(s.t==='num'){return `<input type="text" id="nv" inputmode="numeric" style="width:120px" ${ok?'value="'+s.a+'" disabled':''}>`}
+ if(s.t==='sel'){return s.rows.map((r,i)=>`<div class="rowq ${ok?'right':''}"><span>${esc(r.l)}</span><select data-r="${i}" ${ok?'disabled':''}><option value="">Choose…</option>${s.opts.map((x,j)=>`<option value="${j}" ${ok&&j===r.a?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`).join('')}}
+document.addEventListener('click',e=>{const t=e.target.closest('button,label');if(!t||view!=='act')return;
+ if(t.dataset&&t.dataset.step!==undefined){si=+t.dataset.step;mood='';lastFb='';render();return}
+ if(t.id==='nx'){const o=order[aid],nx=o.findIndex((kk,i)=>i>si&&!(st(aid,kk)&&st(aid,kk).ok));si=nx>=0?nx:o.findIndex(kk=>!(st(aid,kk)&&st(aid,kk).ok));mood='';lastFb='';render();return}
+ if(t.id==='fin'){view='res';render();if(allDone())finish();setTimeout(()=>window.confetti&&confetti(allDone()?220:140),250);return}
+ const a=ACT.find(x=>x.id===aid),k=order[aid][si],s=a.steps[k];
+ if(t.dataset&&t.dataset.o!==undefined&&s.t==='mcq'){grade(s,k,+t.dataset.o===s.a,t);return}
+ if(t.id==='chk'){let right=false,wrongRows=[];
+  if(s.t==='multi'){const sel=[...document.querySelectorAll('[data-c]:checked')].map(x=>+x.dataset.c).sort();right=JSON.stringify(sel)===JSON.stringify(s.a.slice().sort())}
+  if(s.t==='num'){right=($('#nv').value.trim()===String(s.a))}
+  if(s.t==='sel'){const sels=[...document.querySelectorAll('[data-r]')];sels.forEach((x,i)=>{if(x.value===''||+x.value!==s.rows[i].a)wrongRows.push(i)});right=!wrongRows.length;if(!right){sels.forEach((x,i)=>x.closest('.rowq').classList.toggle('wrong',wrongRows.includes(i)));if(sels.some(x=>x.value==='')){toast('Answer every row first.');return}}}
+  if(s.t==='multi'&&!document.querySelector('[data-c]:checked')){toast('Tick at least one option.');return}
+  if(s.t==='num'&&!$('#nv').value.trim()){toast('Type a number first.');return}
+  grade(s,k,right,t)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nv'){const c=$('#chk');if(c)c.click()}});
+function grade(s,k,right,btn){const a=ACT.find(x=>x.id===aid);const cur=S.st[aid]=S.st[aid]||{};const c=cur[k]=cur[k]||{tries:0,ok:0};
+ if(c.ok)return;c.tries++;
+ if(right){c.ok=1;if(c.tries===1){S.ok++;gain(20)}else gain(8);S.tot+=c.tries===1?1:0;
+  streak=c.tries===1?streak+1:0;mood='joy';lastFb=`<div class="card fb good"><div class="verdict">${dex(40,'joy')}<b style="color:var(--A)">Correct</b>${streak>1?`<span class="streak">${streak} in a row</span>`:''}</div>${s.e}</div>`;save();
+  render();if(window.confetti)confetti(c.tries===1?60:30)}
+ else{if(c.tries===1)S.tot++;streak=0;mood='oops';save();
+  const hint=c.tries>=2?s.h:'Not quite. Read the clue again and have another go.';
+  if(s.t==='mcq'){document.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.o!==s.a)x.classList.remove('wrong')});btn.classList.add('wrong');btn.disabled=true}
+  lastFb=`<div class="card fb bad"><div class="verdict">${dex(40,'oops')}<b style="color:var(--R)">Not yet</b></div>${hint}</div>`;
+  const keepSel=s.t==='multi'?[...document.querySelectorAll('[data-c]:checked')].map(x=>x.dataset.c):null;
+  const rows=s.t==='sel'?[...document.querySelectorAll('[data-r]')].map(x=>x.value):null;const wr=s.t==='sel'?[...document.querySelectorAll('.rowq.wrong')].map(x=>[...x.parentNode.children].indexOf(x)):null;const nv=s.t==='num'?$('#nv').value:null;const dis=s.t==='mcq'?[...document.querySelectorAll('.opt:disabled')].map(x=>x.dataset.o):null;
+  const dxEl=document.querySelector('.dx');if(dxEl){dxEl.className='dx oops';dxEl.querySelector('svg').outerHTML=dex(64,'oops');dxEl.querySelector('.bub').innerHTML='<span class="who">DEX</span>Hmm, that does not fit the evidence. Try again.'}
+  $('#fb').innerHTML=lastFb;
+  document.getElementById('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function resView(){const a=ACT.find(x=>x.id===aid),n=a.steps.length,ft=a.steps.filter((_,i)=>(st(a.id,i)||{}).tries===1).length,p=ft/n,nx=ACT[ACT.indexOf(a)+1],star=Math.max(1,Math.round(p*5));
+ return `<div class="card"><div class="resulthead">${ava(S.u.av,84)}${dex(84,p>=.6?'joy':'think')}<div><h2>${esc(a.name)}: complete</h2><p class="big">${ft} / ${n} <span class="pips">${'★'.repeat(star)}${'☆'.repeat(5-star)}</span></p><span class="stamp">CASE CLOSED</span><p>${p>=.8?'Strong result. You have this part covered.':'Case closed. Good progress. Review the clues you missed on the first try.'}</p></div></div>${nx&&!allDone()?`<button class="b" data-open="${nx.id}">Next case: ${esc(nx.name)}</button>`:''}<button class="b2" data-go="dash">Dashboard</button></div>`+(allDone()?`<div class="card"><div class="resulthead">${dex(72,'joy')}<div><h3>ALL 6 CASES CLOSED</h3><p>Rank: <b>${rankOf(S.xp)}</b> · ${S.xp} XP. ${SHEET_URL?'Your results are being sent to your lecturer.':'Results are saved on this device.'}</p><button class="b" id="snd">Send again</button><button class="b2" data-go="lb">Leaderboard</button></div></div></div>`:'');}
+function finish(){send();toast('Case file complete. Sending your results…')}
+
+/* ---------- Send and leaderboard ---------- */
+function payload(){const dn=ACT.reduce((n,a)=>n+doneCnt(a),0);return {action:'save',level:LEVEL,name:S.u.name,matric:S.u.matric,section:S.u.sec,avatar:S.u.av,xp:S.xp,ok:S.ok,total:S.tot,solved:dn,of:totalSteps(),rank:rankOf(S.xp),time:new Date().toISOString()}}
+function send(){if(!S.u)return;if(!SHEET_URL){toast('Results saved on this device. The Google Sheet link is not set yet.');return}
+ fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload())}).then(()=>{S.sent=1;save();toast('Results sent to your lecturer.');if(view==='dash')render()}).catch(()=>toast('Could not send. Check your internet and press Send again.'))}
+document.addEventListener('click',e=>{if(e.target.id==='snd')send();if(e.target.id==='rst')ask('Reset all progress and details on this device?',()=>{S=S0();save();order={};view='dash';render()})});
+function vidView(){return `<h2>Part 2 Video <span class="lv">OPTIONAL</span></h2>${bubble('Want a refresher before the cases? Watch the Part 2 video here. It is optional, so you can skip it and go straight to the cases.')}<div class="card"><div class="vwrap"><iframe src="https://www.youtube.com/embed/VzXpcEZs9dQ?rel=0" title="Normalisation Part 2 video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="mu">Video cannot play? <a href="https://www.youtube.com/watch?v=VzXpcEZs9dQ" target="_blank" rel="noopener">Open it on YouTube</a>.</p><button class="b" data-go="dash">Back to the cases</button></div>`}
+function lbView(){return `<h2>Leaderboard <span class="lv">TOPIC 6 · P2</span></h2><div class="card"><div id="lt" class="mu">Loading…</div></div>`}
+const LB_PER=20;let lbRows=[],lbPage=0;
+function lbRender(){const el=$('#lb-wrap');if(!el)return;const n=lbRows.length,pages=Math.max(1,Math.ceil(n/LB_PER));lbPage=Math.min(Math.max(0,lbPage),pages-1);const st=lbPage*LB_PER,part=lbRows.slice(st,st+LB_PER);
+ const nums=[];for(let p=0;p<pages;p++){if(p===0||p===pages-1||Math.abs(p-lbPage)<=1)nums.push(p);else if(nums[nums.length-1]!==-1)nums.push(-1)}
+ const pager=pages>1?`<div class="pager"><button class="b2" data-pg="${lbPage-1}" ${lbPage===0?'disabled':''}>&lt; Prev</button>${nums.map(p=>p===-1?'<span class="mu">…</span>':`<button class="b2 pgn ${p===lbPage?'on':''}" data-pg="${p}">${p+1}</button>`).join('')}<button class="b2" data-pg="${lbPage+1}" ${lbPage===pages-1?'disabled':''}>Next &gt;</button></div><p class="mu pginfo">Showing ${st+1}-${Math.min(st+LB_PER,n)} of ${n} students</p>`:`<p class="mu pginfo">${n} student${n>1?'s':''}</p>`;
+ el.innerHTML=`<table class="lb"><thead><tr><th>#</th><th>Avatar</th><th>Name</th><th>Sec</th><th>Rank</th><th>XP</th><th>Solved</th></tr></thead><tbody>${part.map((r,k)=>{const i=st+k;return `<tr class="${S.u&&r.matric===S.u.matric?'me':''}"><td><span class="rk r${i+1}">${i+1}</span></td><td>${ava(+r.avatar||0,30)}</td><td>${esc(r.name)}</td><td>${esc(r.section)}</td><td><span class="rank">${esc(rankOf(+r.xp||0))}</span></td><td>${esc(r.xp)}</td><td>${esc(r.solved)}/${esc(r.of)}</td></tr>`}).join('')}</tbody></table>${pager}`;
+ el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{lbPage=+b.dataset.pg;lbRender()})}
+function loadLb(){const t=$('#lt');if(!SHEET_URL){t.textContent='The Google Sheet link is not set, so the leaderboard is unavailable.';return}
+ fetch(SHEET_URL+'?action=board&level='+LEVEL).then(r=>r.json()).then(d=>{lbRows=(d.rows||[]);if(!lbRows.length){t.textContent='No scores yet. Be the first.';return}
+  const me=S.u?lbRows.findIndex(r=>r.matric===S.u.matric):-1;lbPage=me>=0?Math.floor(me/LB_PER):0;
+  t.outerHTML='<div id="lb-wrap"></div>';lbRender()}).catch(()=>t.textContent='Could not load the leaderboard.')}
+/* ---- animated campus + confetti (ported from ERD Level 3) ---- */
+(()=>{const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(()=>{const W=1600,H=320;let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const pal=['#19cde8','#8a5cff','#ff3bb5','#35e08a'];
+ // block: modern campus building with louvres and neon edge
+ const blk=(x,w,h,ac,ft=3)=>{const y=H-h;let o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${ac}" stroke-width="1.4" stroke-opacity=".8"/><rect x="${x}" y="${y}" width="${w}" height="5" fill="${ac}" fill-opacity=".75"/>`;
+  const fl=Math.max(1,Math.floor((h-14)/(h>110?26:22)));for(let f=0;f<fl;f++){const fy=y+14+f*((h-18)/fl);o+=`<rect x="${x+5}" y="${fy|0}" width="${w-10}" height="${((h-18)/fl-6)|0}" fill="${ac}" fill-opacity=".10" stroke="${ac}" stroke-opacity=".35" stroke-width=".8"/>`;
+   const n=Math.floor((w-10)/9);for(let k=0;k<n;k++){if(r()<.35)o+=`<rect class="wd" x="${x+7+k*9}" y="${(fy+3)|0}" width="5" height="${Math.max(3,((h-18)/fl-12)|0)}" fill="${ac}" opacity=".7"/>`}}
+  return o+`<path d="M${x} ${y} h${w}" stroke="${ac}" stroke-width="2"/>`};
+ const palm=(x,h,sc=1)=>`<g transform="translate(${x} ${H}) scale(${sc})"><path d="M0 0 Q4 ${-h*.5} 0 ${-h}" stroke="#7d6bb8" stroke-width="3" fill="none"/>${[-70,-35,0,35,70,110,-110].map(a=>`<path d="M0 ${-h} q${Math.sin(a*Math.PI/180)*22} ${-14-Math.abs(Math.cos(a*Math.PI/180))*10} ${Math.sin(a*Math.PI/180)*44} ${Math.abs(Math.sin(a*Math.PI/180))*18+6}" stroke="#35c88a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+ let b='';
+ // distant hills
+ b+=`<path d="M0 ${H} V228 Q140 170 300 214 Q430 130 560 205 Q700 160 820 210 Q980 120 1130 200 Q1300 150 1450 205 Q1540 180 1600 215 V${H}Z" fill="#e4dcff" opacity=".8"/><path d="M0 ${H} V258 Q200 214 380 250 Q560 200 760 248 Q980 205 1180 250 Q1400 212 1600 252 V${H}Z" fill="#d3f1ee" opacity=".85"/>`;
+ // clouds
+ b+=`<g class="cl" fill="#fff" opacity=".85"><ellipse cx="260" cy="60" rx="60" ry="12"/><ellipse cx="300" cy="52" rx="38" ry="12"/><ellipse cx="1180" cy="84" rx="70" ry="12"/><ellipse cx="1224" cy="74" rx="40" ry="12"/></g>`;
+ // campus blocks left
+ b+=blk(30,86,98,'#19cde8')+blk(124,70,142,'#8a5cff')+blk(202,96,84,'#ff3bb5')+blk(306,64,118,'#35e08a');
+ // surau / dewan with dome (centre-left)
+ const cx=520;b+=`<rect x="${cx-70}" y="${H-80}" width="140" height="80" fill="#fff" stroke="#8a5cff" stroke-width="1.4" stroke-opacity=".85"/><path d="M${cx-38} ${H-80} Q${cx-38} ${H-138} ${cx} ${H-138} Q${cx+38} ${H-138} ${cx+38} ${H-80}Z" fill="#f3eeff" stroke="#8a5cff" stroke-width="1.6"/><path d="M${cx} ${H-138} V${H-158}" stroke="#ff3bb5" stroke-width="2"/><circle class="rl" cx="${cx}" cy="${H-160}" r="3" fill="#ff3bb5"/><path d="M${cx-22} ${H-80} V${H-104} Q${cx} ${H-120} ${cx+22} ${H-104} V${H-80}" fill="none" stroke="#19cde8" stroke-width="1.2" stroke-opacity=".8"/><path d="M${cx-60} ${H-60} h120 M${cx-60} ${H-44} h120 M${cx-60} ${H-28} h120" stroke="#8a5cff" stroke-opacity=".35"/><rect x="${cx-86}" y="${H-110}" width="10" height="110" fill="#fff" stroke="#19cde8" stroke-width="1.2"/><path d="M${cx-86} ${H-110} l5 -16 l5 16" fill="#fff" stroke="#19cde8" stroke-width="1.2"/><circle class="rl" cx="${cx-81}" cy="${H-128}" r="2.2" fill="#ff3bb5"/>`;
+ // tower with ring (library / admin) 
+ const tx=720;b+=`<rect x="${tx-18}" y="${H-190}" width="36" height="190" fill="#fff" stroke="#19cde8" stroke-width="1.4" stroke-opacity=".85"/><rect x="${tx-30}" y="${H-206}" width="60" height="22" rx="3" fill="#fff" stroke="#8a5cff" stroke-width="1.4"/><rect x="${tx-24}" y="${H-200}" width="48" height="10" fill="#19cde8" fill-opacity=".25"/><circle cx="${tx}" cy="${H-148}" r="11" fill="#fff" stroke="#ff3bb5" stroke-width="1.6"/><path d="M${tx} ${H-148} V${H-156} M${tx} ${H-148} L${tx+6} ${H-144}" stroke="#ff3bb5" stroke-width="1.6" stroke-linecap="round"/><path d="M${tx} ${H-206} V${H-228}" stroke="#8a5cff" stroke-width="2"/><circle class="rl" cx="${tx}" cy="${H-230}" r="3" fill="#ff3bb5"/>`+[0,1,2,3,4].map(i=>`<rect class="wd" x="${tx-12}" y="${H-122+i*20}" width="24" height="8" fill="#19cde8" opacity=".6"/>`).join('');
+ // main gate sign
+ b+=`<g><rect x="800" y="${H-70}" width="210" height="52" rx="3" fill="#fff" stroke="#ff3bb5" stroke-width="1.6"/><rect x="800" y="${H-70}" width="210" height="6" fill="#ff3bb5"/><text x="905" y="${H-44}" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="800" font-size="17" fill="#1a1640">UTHM</text><text x="905" y="${H-27}" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="11.5" fill="#8a5cff" letter-spacing="1.4">KAMPUS CAWANGAN PAGOH</text><path d="M814 ${H-18} v18 M996 ${H-18} v18" stroke="#8a5cff" stroke-width="3"/></g>`;
+ // blocks right
+ b+=blk(1050,90,128,'#35e08a')+blk(1148,74,92,'#19cde8')+blk(1230,100,150,'#8a5cff')+blk(1338,70,100,'#ff3bb5')+blk(1416,86,76,'#19cde8')+blk(1510,80,112,'#35e08a');
+ // walkway + palms
+ b+=palm(770,60,.9)+palm(1030,70,1)+palm(1212,50,.8)+palm(1495,64,.9)+palm(380,56,.85)+palm(10,66,1);
+ b+=`<rect y="${H-8}" width="${W}" height="8" fill="#fff" opacity=".9"/><path d="M0 ${H-8} H${W}" stroke="#19cde8" stroke-width="1.5" stroke-opacity=".8"/><path d="M0 ${H-4} H${W}" stroke="#ff3bb5" stroke-width="1" stroke-opacity=".6" stroke-dasharray="14 12"/>`;
+ // delivery drone
+ const dr=`<g class="drone"><g transform="translate(0 70)"><rect x="-12" y="-4" width="24" height="9" rx="4" fill="#fff" stroke="#8a5cff" stroke-width="1.5"/><path d="M-18 -8 h12 M6 -8 h12" stroke="#19cde8" stroke-width="2"/><path d="M-4 5 v7 h8 v-7" fill="#ff3bb5" fill-opacity=".3" stroke="#ff3bb5"/><circle class="rl" cx="0" cy="-1" r="1.8" fill="#ff3bb5"/></g></g>`;
+ document.body.insertAdjacentHTML('afterbegin',`<div class=campus aria-hidden=true><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${b}${dr}</svg></div>`)})();
+const cv=document.createElement('canvas');cv.id='conf';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+const cx=cv.getContext('2d');let ps=[],raf=0;
+const CO=['#00e5ff','#ff2bd6','#ffd23f','#39ff88','#a56bff','#ff8a1f'];
+function tick(){cx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.vy+=.12;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.max(0,1-p.y/cv.height*.7);p.s?cx.fillRect(-p.w/2,-p.h/2,p.w,p.h):(cx.beginPath(),cx.arc(0,0,p.w/2,0,7),cx.fill());cx.restore()});ps=ps.filter(p=>p.y<cv.height+20);if(ps.length)raf=requestAnimationFrame(tick);else{raf=0;cx.clearRect(0,0,cv.width,cv.height)}}
+window.confetti=(n=110)=>{if(rm)return;cv.width=innerWidth;cv.height=innerHeight;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=4+Math.random()*9;ps.push({x:cv.width/2+(Math.random()-.5)*160,y:cv.height*.35,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:CO[i%6],s:Math.random()<.65})}if(!raf)raf=requestAnimationFrame(tick)};
+})();
+render();
+</script>
+</body>
+</html>
