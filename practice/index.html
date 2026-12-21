@@ -79,6 +79,13 @@ select:focus,input:focus{border-color:var(--E);box-shadow:0 0 0 3px rgba(0,150,1
 .rowq{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--ln)}.rowq.wrong{background:rgba(214,23,156,.07)}.rowq.right{background:rgba(12,154,94,.08)}.rowq span{flex:1 1 320px}
 .fb{border-left:4px solid;animation:rise .4s both}.good{border-left-color:var(--A)}.bad{border-left-color:var(--R)}.fb.bad{animation:rise .4s both,shk2 .4s .1s}@keyframes shk2{30%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
 .verdict{display:flex;align-items:center;gap:10px;margin-bottom:6px}.verdict b{font-size:16px}
+.phases{border:1px solid var(--ln);border-left:4px solid #0c9a5e;border-radius:3px;background:#fff;margin:10px 0;padding:4px 14px 10px}
+.phases>summary{cursor:pointer;font:13px 'Share Tech Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#0c9a5e;padding:6px 0}
+.phtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.phtabs button{border:1px solid var(--ln);background:#f7f5ff;border-radius:3px;padding:5px 12px;font:13px 'Share Tech Mono',monospace;cursor:pointer;color:var(--ink)}
+.phtabs button.on{background:#0c9a5e;color:#fff;border-color:#0c9a5e}.phtabs button:disabled{opacity:.45;cursor:not-allowed}
+.phnote{font-size:13.5px;color:var(--mu);margin:4px 0 2px}.phgrid{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.phgrid .dtw{margin:6px 0}
+.phgrid .new .cap{color:#0c9a5e}.fk{font-style:italic;color:#7a45ff}.fkt{font-size:10px;background:#efe9ff;color:#7a45ff;border-radius:2px;padding:0 3px;margin-left:3px;font-style:normal}
+.phkey{font-size:12.5px;color:var(--mu);margin-top:6px}
 .story,.rules{border:1px solid var(--ln);border-radius:3px;background:#fff;margin:10px 0;padding:4px 14px 10px}
 .story{border-left:4px solid #e8731a}.rules{border-left:4px solid #7a45ff}
 .story .cap,.rules .cap{font:12px 'Share Tech Mono',monospace;color:var(--mu);padding:6px 0 2px;letter-spacing:.06em;text-transform:uppercase}
@@ -232,6 +239,32 @@ const T_1NF=tbl('Enrolment (1NF, primary key: StudentID + SubjectCode)',TE_COLS,
  ['S02','Haziq','SC2','SMK Bukit Pasir','ENG','English','70','T4','4-Jan-26'],
  ['S03','Wei Jie','SC1','SMK Pagoh','MAT','Mathematics','80','T1','6-Jan-26']],[0,4]);
 
+/* ---------- Tables at each phase (1NF to BCNF) ---------- */
+const ptbl=(name,cols,rows,pk,fk=[],isNew=false)=>`<div class="dtw ${isNew?'new':''}"><div class="cap">${esc(name)}${isNew?' · new':''}</div><table><thead><tr>${cols.map((c,i)=>`<th class="${pk.includes(i)?'pk':''} ${fk.includes(i)?'fk':''}">${esc(c)}${fk.includes(i)?'<span class="fkt">FK</span>':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${pk.includes(i)?'pk':''} ${fk.includes(i)?'fk':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const CR=[['P01','Ali Hassan','3-Mar-26','09:00','D10','Dr Tan','R1','Fever'],['P01','Ali Hassan','10-Mar-26','10:00','D20','Dr Siti','R2','Cough'],['P02','Mei Ling','3-Mar-26','10:00','D10','Dr Tan','R1','Headache'],['P02','Mei Ling','17-Mar-26','09:00','D10','Dr Tan','R3','Check-up'],['P03','Kumar Raj','10-Mar-26','11:00','D20','Dr Siti','R2','Flu']];
+const pick=(rows,ix)=>{const seen=new Set(),out=[];rows.forEach(r=>{const v=ix.map(i=>r[i]);const k=v.join('|');if(!seen.has(k)){seen.add(k);out.push(v)}});return out};
+const C_PAT=n=>ptbl('Patient',['PatientNo','PName'],pick(CR,[0,1]),[0],[],n);
+const C_DOC=n=>ptbl('Doctor',['DoctorID','DName'],pick(CR,[4,5]),[0],[],n);
+const C_PH={
+ '1NF':{note:'One table. Key: PatientNo + VisitDate. Still has a partial, a transitive and a BCNF problem.',html:ptbl('ClinicVisit',CV_COLS,CR,[0,2])},
+ '2NF':{need:[0,1],note:'Partial dependency removed: PatientNo → PName moved to Patient. PatientNo stays in Visit as FK.',html:C_PAT(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','DName','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,5,6,7]),[0,1],[0])},
+ '3NF':{need:[0,1,2],note:'Transitive dependency removed: DoctorID → DName moved to Doctor. DoctorID stays in Visit as FK.',html:C_PAT(0)+C_DOC(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,6,7]),[0,1],[0,3])},
+ 'BCNF':{need:[0,1,2,3,4,5,6],note:'BCNF problem removed: (DoctorID, VisitDate) → RoomNo moved to DoctorRoom. Final design: 4 tables.',html:C_PAT(0)+C_DOC(0)+ptbl('DoctorRoom',['DoctorID','VisitDate','RoomNo'],pick(CR,[4,2,6]),[0,1],[0],1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','Diagnosis'],pick(CR,[0,2,3,4,7]),[0,1],[0,3])}};
+const TR=[['S01','Aina','SC1','SMK Pagoh','MAT','Mathematics','80','T1','3-Jan-26'],['S01','Aina','SC1','SMK Pagoh','SCI','Science','90','T3','5-Jan-26'],['S02','Haziq','SC2','SMK Bukit Pasir','MAT','Mathematics','80','T2','4-Jan-26'],['S02','Haziq','SC2','SMK Bukit Pasir','ENG','English','70','T4','4-Jan-26'],['S03','Wei Jie','SC1','SMK Pagoh','MAT','Mathematics','80','T1','6-Jan-26']];
+const T_SUB=n=>ptbl('Subject',['SubjectCode','SubjectName','Fee'],pick(TR,[4,5,6]),[0],[],n);
+const T_STU3=n=>ptbl('Student',['StudentID','SName','SchoolCode'],pick(TR,[0,1,2]),[0],[2],n);
+const T_SCH=n=>ptbl('School',['SchoolCode','SchoolName'],pick(TR,[2,3]),[0],[],n);
+const T_PH={
+ '1NF':{note:'One table. Key: StudentID + SubjectCode. Still has two partial, one transitive and one BCNF problem.',html:ptbl('Enrolment',TE_COLS,TR,[0,4])},
+ '2NF':{need:[0],note:'Two partial dependencies removed: StudentID → SName, SchoolCode (with SchoolName for now) and SubjectCode → SubjectName, Fee.',html:ptbl('Student',['StudentID','SName','SchoolCode','SchoolName'],pick(TR,[0,1,2,3]),[0],[],1)+T_SUB(1)+ptbl('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],pick(TR,[0,4,7,8]),[0,1],[0,1])},
+ '3NF':{need:[0,1],note:'Transitive dependency removed: SchoolCode → SchoolName moved to School. SchoolCode stays in Student as FK.',html:T_STU3(0)+T_SCH(1)+T_SUB(0)+ptbl('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],pick(TR,[0,4,7,8]),[0,1],[0,1])},
+ 'BCNF':{need:[0,1,2,3,4,5,6],note:'BCNF problem removed: TutorID → SubjectCode moved to TutorSubject. Final design: 5 tables.',html:T_STU3(0)+T_SCH(0)+T_SUB(0)+ptbl('TutorSubject',['TutorID','SubjectCode'],pick(TR,[7,4]).sort(),[0],[1],1)+ptbl('Enrolment',['StudentID','TutorID','EnrolDate'],pick(TR,[0,7,8]),[0,1],[0,1])}};
+const PHASES={C:C_PH,F:T_PH};let phSel={};
+function phOpen(id,ph){const d=PHASES[id][ph];return !d.need||d.need.every(k=>{const c=st(id,k);return c&&c.ok})}
+function phaseView(id){const P=PHASES[id];if(!P)return '';const names=Object.keys(P),open=names.filter(n=>phOpen(id,n));let cur=phSel[id];if(!cur||!open.includes(cur))cur=open[open.length-1];
+ return `<details class="phases" open><summary>Tables so far · 1NF → 2NF → 3NF → BCNF</summary><div class="phtabs">${names.map(n=>`<button data-ph="${n}" data-pid="${id}" class="${n===cur?'on':''}" ${open.includes(n)?'':'disabled title="Solve the clues for this step to unlock it"'}>${open.includes(n)?'':'🔒 '}${n}</button>`).join('')}</div><div class="phnote">${P[cur].note}</div><div class="phgrid">${P[cur].html}</div><div class="phkey"><span class="pk">Underlined</span> = primary key · <span class="fk">Purple</span><span class="fkt">FK</span> = foreign key · “new” = table created at this step. Locked steps open when you solve their clues.</div></details>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b||b.disabled)return;phSel[b.dataset.pid]=b.dataset.ph;const y=scrollY;render();scrollTo(0,y)},true);
+
 /* ---------- Activities ---------- */
 const MCQ=(q,o,a,h,e)=>({t:'mcq',q,o,a,h,e}),MUL=(q,o,a,h,e)=>({t:'multi',q,o,a,h,e}),NUM=(q,a,h,e)=>({t:'num',q,a,h,e}),SEL=(q,rows,opts,h,e)=>({t:'sel',q,rows,opts,h,e});
 const DEP=['Full dependency on the key','Partial dependency','Transitive dependency','Determinant is not a candidate key (BCNF)'];
@@ -327,7 +360,7 @@ function openAct(id){aid=id;view='act';const a=ACT.find(x=>x.id===id);if(!order[
  const first=order[id].findIndex(k=>!(st(id,k)&&st(id,k).ok));si=first<0?0:first;mood='';lastFb='';render()}
 function actView(){const a=ACT.find(x=>x.id===aid),o=order[aid],k=o[si],s=a.steps[k],cur=st(aid,k),ok=cur&&cur.ok;
  const path=`<ol class="path">${o.map((kk,i)=>{const c=st(aid,kk);return `<li class="${c&&c.ok?'done':i===si?'now':''}"><button data-step="${i}" aria-label="Clue ${i+1}"><span class="node">${c&&c.ok?'✓':i+1}</span></button></li>`}).join('')}</ol>`;
- return `<h2>${esc(a.name)} <span class="lv">CASE ${a.id}</span></h2>${bubble(a.intro,mood)}${a.tab}${path}<div class="card"><div class="mu mono">CLUE ${si+1} / ${o.length}</div><div class="q">${s.q}</div><div id="body">${stepBody(s,k,ok)}</div><div id="act" style="margin-top:10px">${s.t==='mcq'?'':`<button class="b" id="chk" ${ok?'disabled':''}>Check</button>`}${ok?nextBtn(a):''}</div></div><div id="fb">${lastFb}</div>`}
+ return `<h2>${esc(a.name)} <span class="lv">CASE ${a.id}</span></h2>${bubble(a.intro,mood)}${a.tab}${phaseView(a.id)}${path}<div class="card"><div class="mu mono">CLUE ${si+1} / ${o.length}</div><div class="q">${s.q}</div><div id="body">${stepBody(s,k,ok)}</div><div id="act" style="margin-top:10px">${s.t==='mcq'?'':`<button class="b" id="chk" ${ok?'disabled':''}>Check</button>`}${ok?nextBtn(a):''}</div></div><div id="fb">${lastFb}</div>`}
 const nextBtn=a=>{const o=order[aid],nx=o.findIndex((kk,i)=>i>si&&!(st(aid,kk)&&st(aid,kk).ok)),any=o.findIndex(kk=>!(st(aid,kk)&&st(aid,kk).ok));return actDone(a)?`<button class="b" id="fin">Close the case</button>`:`<button class="b" id="nx">Next clue</button>`}
 function stepBody(s,k,ok){const sv=(st(aid,k)||{}).v;
  if(s.t==='mcq'){const idx=(s.sh||(s.sh=shuf(s.o.map((_,i)=>i))));return idx.map(i=>`<button class="opt ${ok&&i===s.a?'right':''}" data-o="${i}" ${ok?'disabled':''}>${esc(s.o[i])}</button>`).join('')}
@@ -362,7 +395,8 @@ function grade(s,k,right,btn){const a=ACT.find(x=>x.id===aid);const cur=S.st[aid
   const dxEl=document.querySelector('.dx');if(dxEl){dxEl.className='dx oops';dxEl.querySelector('svg').outerHTML=dex(64,'oops');dxEl.querySelector('.bub').innerHTML='<span class="who">DEX</span>Hmm, that does not fit the evidence. Try again.'}
   $('#fb').innerHTML=lastFb;
   document.getElementById('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
-function resView(){const a=ACT.find(x=>x.id===aid),n=a.steps.length,ft=a.steps.filter((_,i)=>(st(a.id,i)||{}).tries===1).length,p=ft/n,nx=ACT[ACT.indexOf(a)+1],star=Math.max(1,Math.round(p*5));
+function resView(){const a=ACT.find(x=>x.id===aid);return resView0(a)+phaseView(a.id)}
+function resView0(a){const n=a.steps.length,ft=a.steps.filter((_,i)=>(st(a.id,i)||{}).tries===1).length,p=ft/n,nx=ACT[ACT.indexOf(a)+1],star=Math.max(1,Math.round(p*5));
  return `<div class="card"><div class="resulthead">${ava(S.u.av,84)}${dex(84,p>=.6?'joy':'think')}<div><h2>${esc(a.name)}: complete</h2><p class="big">${ft} / ${n} <span class="pips">${'★'.repeat(star)}${'☆'.repeat(5-star)}</span></p><span class="stamp">CASE CLOSED</span><p>${p>=.8?'Strong result. You have this part covered.':'Case closed. Good progress. Review the clues you missed on the first try.'}</p></div></div>${nx&&!allDone()?`<button class="b" data-open="${nx.id}">Next case: ${esc(nx.name)}</button>`:''}<button class="b2" data-go="dash">Dashboard</button></div>`+(allDone()?`<div class="card"><div class="resulthead">${dex(72,'joy')}<div><h3>ALL 6 CASES CLOSED</h3><p>Rank: <b>${rankOf(S.xp)}</b> · ${S.xp} XP. ${SHEET_URL?'Your results are being sent to your lecturer.':'Results are saved on this device.'}</p><button class="b" id="snd">Send again</button><button class="b2" data-go="lb">Leaderboard</button></div></div></div>`:'');}
 function finish(){send();toast('Case file complete. Sending your results…')}
 
