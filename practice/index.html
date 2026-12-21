@@ -99,6 +99,7 @@ select:focus,input:focus{border-color:var(--E);box-shadow:0 0 0 3px rgba(0,150,1
 .btb.hov,.pool.hov{background:#efeaff}.bmsg{font-size:13px;padding:4px 8px 6px}.bt.ok .bmsg{color:#0c9a5e}.bt.half .bmsg{color:#b85400}.bt.bad .bmsg{color:#b0127f}
 .badd{border:2px dashed var(--ln);border-radius:4px;background:none;min-height:110px;font:14px 'Share Tech Mono',monospace;color:var(--mu);cursor:pointer}
 .bhelp{margin-top:8px;line-height:1.6}.bld.done .ch{cursor:default}
+.dtw:has(th:nth-child(10)) td,.dtw:has(th:nth-child(10)) th{font-size:12.5px;padding:7px 6px;letter-spacing:0}
 .story,.rules{border:1px solid var(--ln);border-radius:3px;background:#fff;margin:10px 0;padding:4px 14px 10px}
 .story{border-left:4px solid #e8731a}.rules{border-left:4px solid #7a45ff}
 .story .cap,.rules .cap{font:12px 'Share Tech Mono',monospace;color:var(--mu);padding:6px 0 2px;letter-spacing:.06em;text-transform:uppercase}
@@ -161,6 +162,7 @@ const LEVEL='T6PX',KEY='ndt6px';
 const S0=()=>({u:null,xp:0,ok:0,tot:0,st:{},sent:0});
 let S=S0();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(S.cv!=='uni1'){['A','B','C'].forEach(id=>{const o=S.st[id]||{};Object.values(o).forEach(c=>{if(c.tries>=1)S.tot=Math.max(0,S.tot-1);if(c.ok){if(c.tries===1){S.ok=Math.max(0,S.ok-1);S.xp=Math.max(0,S.xp-20)}else S.xp=Math.max(0,S.xp-8)}});delete S.st[id]});S.sent=0;S.cv='uni1';save()}
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 function ask(m,cb){$('#dm').textContent=m;$('#dl').showModal();$('#dn').onclick=()=>$('#dl').close();$('#dy').onclick=()=>{$('#dl').close();cb()}}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
@@ -200,31 +202,26 @@ const tbl=(cap,cols,rows,pk=[])=>`<div class="dtw"><div class="cap">${esc(cap)}<
 const story=(title,paras)=>`<div class="story"><div class="cap">Scenario · ${esc(title)}</div>${paras.map(p=>`<p>${p}</p>`).join('')}</div>`;
 const rules=(list)=>`<div class="rules"><div class="cap">Business rules</div><ol>${list.map(r=>`<li><b>${r[0]}</b> ${r[1]}</li>`).join('')}</ol></div>`;
 
-/* ===== Case 1: Klinik Sihat Pagoh ===== */
-const C_STORY=story('Klinik Sihat Pagoh',[
- 'Klinik Sihat Pagoh is a small clinic. When a patient walks in, the receptionist finds the patient’s card by <b>patient number</b> and checks the <b>name</b>.',
- 'The patient is given a <b>time slot</b> with one doctor on duty. Every morning the manager gives each doctor <b>one consultation room for the whole day</b>. After the check-up, the doctor writes a <b>diagnosis</b>.',
- 'Right now the receptionist keeps everything in <b>one register</b>, sorted by patient: the patient’s details are written once, and each visit is listed underneath. The manager wants to turn this register into a proper database.']);
+/* ===== Case 1: Course Registration (from the ERD cases Lecturer-Course and Student-Registration) ===== */
+const C_STORY=story('Course Registration · Kampus Pagoh',[
+ 'At the start of every semester, students register for their courses at the Academic Office. Each student is known by a <b>matric number</b> and a <b>name</b>.',
+ 'Every course has a <b>course code</b>, a <b>course name</b> and <b>credit hours</b>. The faculty assigns <b>one lecturer to each course</b>, but a lecturer can teach several courses. Each lecturer has a <b>staff ID</b>, a <b>name</b> and a <b>department</b>.',
+ 'When the semester ends, the lecturer enters each student’s <b>grade</b>. Every grade has a fixed <b>grade point</b> (A = 4.00, A- = 3.67, B+ = 3.33). Right now the office keeps one <b>registration record</b> per student, with the courses, semester and grades listed underneath. The office wants a proper database.']);
 const C_RULES=rules([
- ['R1','Each patient has one patient number and one name.'],
- ['R2','Each doctor has one doctor ID and one name.'],
- ['R3','A patient visits the clinic at most once a day.'],
- ['R4','A doctor uses one room for the whole day, but may use a different room on another day.'],
- ['R5','A doctor sees one patient at a time, and a room holds one patient at a time.'],
- ['R6','A patient may see different doctors on different days.']]);
-const CV_COLS=['PatientNo','PName','VisitDate','VisitTime','DoctorID','DName','RoomNo','Diagnosis'];
-const C_UNF=tbl('ClinicVisit register (unnormalised, primary key: PatientNo)',CV_COLS,[
- ['P01','Ali Hassan','3-Mar-26','09:00','D10','Dr Tan','R1','Fever'],
- ['','','10-Mar-26','10:00','D20','Dr Siti','R2','Cough'],
- ['P02','Mei Ling','3-Mar-26','10:00','D10','Dr Tan','R1','Headache'],
- ['','','17-Mar-26','09:00','D10','Dr Tan','R3','Check-up'],
- ['P03','Kumar Raj','10-Mar-26','11:00','D20','Dr Siti','R2','Flu']],[0]);
-const C_1NF=tbl('ClinicVisit (1NF, primary key: PatientNo + VisitDate)',CV_COLS,[
- ['P01','Ali Hassan','3-Mar-26','09:00','D10','Dr Tan','R1','Fever'],
- ['P01','Ali Hassan','10-Mar-26','10:00','D20','Dr Siti','R2','Cough'],
- ['P02','Mei Ling','3-Mar-26','10:00','D10','Dr Tan','R1','Headache'],
- ['P02','Mei Ling','17-Mar-26','09:00','D10','Dr Tan','R3','Check-up'],
- ['P03','Kumar Raj','10-Mar-26','11:00','D20','Dr Siti','R2','Flu']],[0,2]);
+ ['R1','Each student has one matric number and one name.'],
+ ['R2','Each lecturer has one staff ID, one name and one department.'],
+ ['R3','Each course has one course name and one number of credit hours.'],
+ ['R4','Each course is assigned to one lecturer, but a lecturer can teach several courses.'],
+ ['R5','A student registers for a course only once, and gets one grade for it in that semester.'],
+ ['R6','Each grade has one grade point.']]);
+const CV_COLS=['MatricNo','SName','CourseCode','CourseName','CreditHours','StaffID','LName','Department','Semester','Grade','GradePoint'];
+const CR=[['AI240101','Nur Aisyah','DAT20103','Database','3','L01','Dr Farah','IT','2026/1','A','4.00'],
+ ['AI240101','Nur Aisyah','DAT21303','Web Development','3','L02','En. Hakim','IT','2026/1','B+','3.33'],
+ ['AI240102','Daniel Lim','DAT20103','Database','3','L01','Dr Farah','IT','2026/1','B+','3.33'],
+ ['AI240102','Daniel Lim','DAT11203','Algebra and Calculus','3','L03','Dr Wong','Maths','2025/2','A','4.00'],
+ ['AI240103','Kavitha Rao','DAT20103','Database','3','L01','Dr Farah','IT','2026/1','A-','3.67']];
+const C_UNF=tbl('Registration record (unnormalised, primary key: MatricNo)',CV_COLS,CR.map((r,i)=>(i===1||i===3)?['',''].concat(r.slice(2)):r),[0]);
+const C_1NF=tbl('CourseRegistration (1NF, primary key: MatricNo + CourseCode)',CV_COLS,CR,[0,2]);
 
 /* ===== Case 2: Pusat Tuisyen Cemerlang ===== */
 const T_STORY=story('Pusat Tuisyen Cemerlang',[
@@ -254,15 +251,13 @@ const T_1NF=tbl('Enrolment (1NF, primary key: StudentID + SubjectCode)',TE_COLS,
 
 /* ---------- Tables at each phase (1NF to BCNF) ---------- */
 const ptbl=(name,cols,rows,pk,fk=[],isNew=false)=>`<div class="dtw ${isNew?'new':''}"><div class="cap">${esc(name)}${isNew?' · new':''}</div><table><thead><tr>${cols.map((c,i)=>`<th class="${pk.includes(i)?'pk':''} ${fk.includes(i)?'fk':''}">${esc(c)}${fk.includes(i)?'<span class="fkt">FK</span>':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${pk.includes(i)?'pk':''} ${fk.includes(i)?'fk':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const CR=[['P01','Ali Hassan','3-Mar-26','09:00','D10','Dr Tan','R1','Fever'],['P01','Ali Hassan','10-Mar-26','10:00','D20','Dr Siti','R2','Cough'],['P02','Mei Ling','3-Mar-26','10:00','D10','Dr Tan','R1','Headache'],['P02','Mei Ling','17-Mar-26','09:00','D10','Dr Tan','R3','Check-up'],['P03','Kumar Raj','10-Mar-26','11:00','D20','Dr Siti','R2','Flu']];
 const pick=(rows,ix)=>{const seen=new Set(),out=[];rows.forEach(r=>{const v=ix.map(i=>r[i]);const k=v.join('|');if(!seen.has(k)){seen.add(k);out.push(v)}});return out};
-const C_PAT=n=>ptbl('Patient',['PatientNo','PName'],pick(CR,[0,1]),[0],[],n);
-const C_DOC=n=>ptbl('Doctor',['DoctorID','DName'],pick(CR,[4,5]),[0],[],n);
+const C_STU=n=>ptbl('Student',['MatricNo','SName'],pick(CR,[0,1]),[0],[],n);
 const C_PH={
- '1NF':{note:'One table. Key: PatientNo + VisitDate. Still has a partial, a transitive and a BCNF problem.',html:ptbl('ClinicVisit',CV_COLS,CR,[0,2])},
- '2NF':{need:[7],note:'Partial dependency removed: PatientNo → PName moved to Patient. PatientNo stays in Visit as FK.',html:C_PAT(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','DName','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,5,6,7]),[0,1],[0])},
- '3NF':{need:[8],note:'Transitive dependency removed: DoctorID → DName moved to Doctor. DoctorID stays in Visit as FK.',html:C_PAT(0)+C_DOC(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,6,7]),[0,1],[0,3])},
- 'BCNF':{need:[9],note:'BCNF problem removed: (DoctorID, VisitDate) → RoomNo moved to DoctorRoom. Final design: 4 tables.',html:C_PAT(0)+C_DOC(0)+ptbl('DoctorRoom',['DoctorID','VisitDate','RoomNo'],pick(CR,[4,2,6]),[0,1],[0],1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','Diagnosis'],pick(CR,[0,2,3,4,7]),[0,1],[0,3])}};
+ '1NF':{note:'One table. Key: MatricNo + CourseCode. Still has two partial and two transitive dependencies.',html:ptbl('CourseRegistration',CV_COLS,CR,[0,2])},
+ '2NF':{need:[7],note:'Partial dependencies removed: MatricNo → SName to Student; CourseCode → CourseName, CreditHours, StaffID (with LName, Department for now) to Course.',html:C_STU(1)+ptbl('Course',['CourseCode','CourseName','CreditHours','StaffID','LName','Department'],pick(CR,[2,3,4,5,6,7]),[0],[],1)+ptbl('Registration',['MatricNo','CourseCode','Semester','Grade','GradePoint'],pick(CR,[0,2,8,9,10]),[0,1],[0,1])},
+ '3NF':{need:[8],note:'Transitive dependencies removed: StaffID → LName, Department to Lecturer; Grade → GradePoint to GradeScale. StaffID and Grade stay behind as foreign keys.',html:C_STU(0)+ptbl('Course',['CourseCode','CourseName','CreditHours','StaffID'],pick(CR,[2,3,4,5]),[0],[3])+ptbl('Lecturer',['StaffID','LName','Department'],pick(CR,[5,6,7]),[0],[],1)+ptbl('GradeScale',['Grade','GradePoint'],pick(CR,[9,10]),[0],[],1)+ptbl('Registration',['MatricNo','CourseCode','Semester','Grade'],pick(CR,[0,2,8,9]),[0,1],[0,1,3])},
+ 'BCNF':{need:[3],note:'No change: in every 3NF table each determinant is a candidate key, so the design is already in BCNF. Final design: 5 tables.',html:C_STU(0)+ptbl('Course',['CourseCode','CourseName','CreditHours','StaffID'],pick(CR,[2,3,4,5]),[0],[3])+ptbl('Lecturer',['StaffID','LName','Department'],pick(CR,[5,6,7]),[0])+ptbl('GradeScale',['Grade','GradePoint'],pick(CR,[9,10]),[0])+ptbl('Registration',['MatricNo','CourseCode','Semester','Grade'],pick(CR,[0,2,8,9]),[0,1],[0,1,3])}};
 const TR=[['S01','Aina','SC1','SMK Pagoh','MAT','Mathematics','80','T1','3-Jan-26'],['S01','Aina','SC1','SMK Pagoh','SCI','Science','90','T3','5-Jan-26'],['S02','Haziq','SC2','SMK Bukit Pasir','MAT','Mathematics','80','T2','4-Jan-26'],['S02','Haziq','SC2','SMK Bukit Pasir','ENG','English','70','T4','4-Jan-26'],['S03','Wei Jie','SC1','SMK Pagoh','MAT','Mathematics','80','T1','6-Jan-26']];
 const T_SUB=n=>ptbl('Subject',['SubjectCode','SubjectName','Fee'],pick(TR,[4,5,6]),[0],[],n);
 const T_STU3=n=>ptbl('Student',['StudentID','SName','SchoolCode'],pick(TR,[0,1,2]),[0],[2],n);
@@ -280,12 +275,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!
 
 /* ---------- Table builder (drag or tap attributes into tables) ---------- */
 const TB=(n,c,pk,fk=[],opt=[],al=[])=>({n,c,pk,fk,opt,al});
-const C_NAMES=['ClinicVisit','Patient','Doctor','Visit','DoctorRoom','Room','Diagnosis'],T_NAMES=['Enrolment','Student','School','Subject','TutorSubject','Tutor','Fee'];
-const CB={T1:TB('ClinicVisit',CV_COLS,['PatientNo','VisitDate']),P:TB('Patient',['PatientNo','PName'],['PatientNo']),D:TB('Doctor',['DoctorID','DName'],['DoctorID']),
- V2:TB('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','DName','RoomNo','Diagnosis'],['PatientNo','VisitDate'],['PatientNo'],[],['ClinicVisit']),
- V3:TB('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','RoomNo','Diagnosis'],['PatientNo','VisitDate'],['PatientNo','DoctorID'],[],['ClinicVisit']),
- DR:TB('DoctorRoom',['DoctorID','VisitDate','RoomNo'],['DoctorID','VisitDate'],['DoctorID']),
- VB:TB('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','Diagnosis'],['PatientNo','VisitDate'],['PatientNo','DoctorID'],['VisitDate'],['ClinicVisit'])};
+const C_NAMES=['CourseRegistration','Student','Course','Lecturer','Registration','GradeScale','Department','Semester'],T_NAMES=['Enrolment','Student','School','Subject','TutorSubject','Tutor','Fee'];
+const CB={T1:TB('CourseRegistration',CV_COLS,['MatricNo','CourseCode']),ST:TB('Student',['MatricNo','SName'],['MatricNo']),
+ CO2:TB('Course',['CourseCode','CourseName','CreditHours','StaffID','LName','Department'],['CourseCode']),
+ RG2:TB('Registration',['MatricNo','CourseCode','Semester','Grade','GradePoint'],['MatricNo','CourseCode'],['MatricNo','CourseCode'],[],['CourseRegistration']),
+ CO3:TB('Course',['CourseCode','CourseName','CreditHours','StaffID'],['CourseCode'],['StaffID']),LE:TB('Lecturer',['StaffID','LName','Department'],['StaffID']),
+ GS:TB('GradeScale',['Grade','GradePoint'],['Grade']),RG3:TB('Registration',['MatricNo','CourseCode','Semester','Grade'],['MatricNo','CourseCode'],['MatricNo','CourseCode','Grade'],[],['CourseRegistration'])};
 const TBX={T1:TB('Enrolment',TE_COLS,['StudentID','SubjectCode']),S2:TB('Student',['StudentID','SName','SchoolCode','SchoolName'],['StudentID']),Su:TB('Subject',['SubjectCode','SubjectName','Fee'],['SubjectCode']),
  E2:TB('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],['StudentID','SubjectCode'],['StudentID','SubjectCode']),S3:TB('Student',['StudentID','SName','SchoolCode'],['StudentID'],['SchoolCode']),
  Sc:TB('School',['SchoolCode','SchoolName'],['SchoolCode']),TS:TB('TutorSubject',['TutorID','SubjectCode'],['TutorID'],['SubjectCode']),EB:TB('Enrolment',['StudentID','TutorID','EnrolDate'],['StudentID','TutorID'],['StudentID','TutorID'])};
@@ -344,37 +339,37 @@ const MCQ=(q,o,a,h,e)=>({t:'mcq',q,o,a,h,e}),MUL=(q,o,a,h,e)=>({t:'multi',q,o,a,
 const DEP=['Full dependency on the key','Partial dependency','Transitive dependency','Determinant is not a candidate key (BCNF)'];
 const CK=['A candidate key','Not a candidate key'];
 const ACT=[
-{id:'A',name:'Clinic: Story to 1NF',c:'#0089b5',intro:'Case 1 begins. Read the <b>scenario</b> and the <b>business rules</b> first. They tell you what each column means and which values can repeat.',tab:C_STORY+C_RULES+C_UNF,steps:[
- MCQ('Read the scenario. What does <b>one visit</b> in the register record?',['A patient seeing one doctor, in one room, at one time slot on one day','A doctor’s whole working week','All patients who have the same name','A list of rooms in the clinic'],0,'Look at the second paragraph of the scenario.','Each visit is one patient, one day, one time slot, one doctor, one room and one diagnosis. These details sit under the patient in the register.'),
- MCQ('Which group of columns is the <b>repeating group</b> under each patient?',['PatientNo and PName','VisitDate to Diagnosis (the visit details)','Only DoctorID','There is no repeating group'],1,'Which columns get several lines under one PatientNo?','P01 and P02 each have two visits, so the visit details repeat. PatientNo and PName are written once.'),
- NUM('After filling the empty cells (1NF), how many rows does the table have in total?',5,'Count every visit, not every patient.','There are five visits, so the 1NF table has 5 complete rows.'),
+{id:'A',name:'University: Story to 1NF',c:'#0089b5',intro:'Case 1 begins. Read the <b>scenario</b> and the <b>business rules</b> first. They tell you what each column means and which values can repeat.',tab:C_STORY+C_RULES+C_UNF,steps:[
+ MCQ('Read the scenario. What does <b>one line</b> under a student in the record show?',['One course the student registered for, in one semester, with the grade they got','A lecturer’s whole timetable','All students who share the same name','A list of departments in the faculty'],0,'Look at the third paragraph of the scenario.','Each line is one registration: one student, one course, its lecturer, the semester and the grade. These lines sit under the student in the record.'),
+ MCQ('Which group of columns is the <b>repeating group</b> under each student?',['MatricNo and SName','CourseCode to GradePoint (the registration details)','Only Grade','There is no repeating group'],1,'Which columns get several lines under one MatricNo?','AI240101 and AI240102 each registered for two courses, so the course details repeat. MatricNo and SName are written once.'),
+ NUM('After filling the empty cells (1NF), how many rows does the table have in total?',5,'Count every registration, not every student.','There are five registrations, so the 1NF table has 5 complete rows.'),
  SEL(`Here is the 1NF table. Test each choice: can it identify one row?${C_1NF}`,[
-  {l:'PatientNo',a:1},{l:'VisitDate',a:1},{l:'PatientNo + VisitDate',a:0},{l:'PatientNo + DoctorID',a:1},{l:'DoctorID + VisitDate + VisitTime',a:0}],CK,'Look for repeated values in the data, then check the rules R3 and R5.','PatientNo, VisitDate and PatientNo + DoctorID all repeat (P02 saw D10 twice). R3 makes PatientNo + VisitDate unique, and R5 makes DoctorID + VisitDate + VisitTime unique.'),
- MCQ('Which candidate key do we choose as the <b>primary key</b> of the 1NF table?',['PatientNo + VisitDate','DoctorID + VisitDate + VisitTime','PatientNo alone','RoomNo'],0,'The register is organised by patient. Pick the shortest key that fits.','PatientNo + VisitDate is short and matches how the register is organised. The other candidate key becomes an alternate key.'),
- MCQ('Is the 1NF table free of repeated facts?',['Yes, every row is now complete','No: Dr Tan’s name and the room R1 on 3-Mar-26 are stored more than once','No: every patient name appears only once','Yes, because it has a primary key'],1,'Read the DName and RoomNo columns.','Dr Tan appears three times and D10’s room on 3-Mar-26 appears twice. Repeated facts cause anomalies, so we continue to the dependency diagram.')]},
-{id:'B',name:'Clinic: Find the Dependencies',c:'#d6179c',intro:'Before you split anything, <b>identify every dependency</b>: full, partial, transitive, and any determinant that is not a candidate key. Use the rules.',tab:C_RULES+C_1NF,steps:[
- SEL('For the key (PatientNo, VisitDate), what does each attribute need?',[
-  {l:'VisitTime',a:0},{l:'Diagnosis',a:0},{l:'DoctorID',a:0},{l:'PName',a:1}],['The whole key','Only PatientNo','Only VisitDate'],'Ask: to look up this value, do I need the patient, the day, or both?','The time, the diagnosis and the doctor belong to one visit, so they need both parts of the key. The name needs only the patient (R1).'),
+  {l:'MatricNo',a:1},{l:'CourseCode',a:1},{l:'MatricNo + CourseCode',a:0},{l:'MatricNo + Semester',a:1},{l:'MatricNo + StaffID',a:1}],CK,'Look for repeated values in the data, then check the rules R4 and R5.','MatricNo, CourseCode and MatricNo + Semester all repeat. MatricNo + StaffID is unique in this data, but R4 lets one lecturer teach several courses, so a student could take two of them. R5 makes MatricNo + CourseCode unique.'),
+ MCQ('Which candidate key do we choose as the <b>primary key</b> of the 1NF table?',['MatricNo + CourseCode','MatricNo + Semester','CourseCode alone','Grade'],0,'It is the only candidate key you found.','MatricNo + CourseCode is the only candidate key: a student registers for a course only once (R5).'),
+ MCQ('Is the 1NF table free of repeated facts?',['Yes, every row is now complete','No: Dr Farah, her department and “A = 4.00” are stored more than once','No: every student name appears only once','Yes, because it has a primary key'],1,'Read the LName, Department and GradePoint columns.','Dr Farah and IT appear three times, Database appears three times, and the grade points for A and B+ appear twice each. Repeated facts cause anomalies, so we continue to the dependency diagram.')]},
+{id:'B',name:'University: Find the Dependencies',c:'#d6179c',intro:'Before you split anything, <b>identify every dependency</b>: full, partial, transitive, and any determinant that is not a candidate key. Use the rules.',tab:C_RULES+C_1NF,steps:[
+ SEL('For the key (MatricNo, CourseCode), what does each attribute need?',[
+  {l:'Semester',a:0},{l:'Grade',a:0},{l:'SName',a:1},{l:'CourseName',a:2},{l:'StaffID',a:2}],['The whole key','Only MatricNo','Only CourseCode'],'Ask: to look up this value, do I need the student, the course, or both?','The semester and the grade belong to one registration, so they need both parts of the key. The name needs only the student (R1). The course name and the lecturer need only the course (R3, R4).'),
  SEL('Now label each dependency.',[
-  {l:'PatientNo → PName',a:1},
-  {l:'(PatientNo, VisitDate) → VisitTime, DoctorID, Diagnosis',a:0},
-  {l:'DoctorID → DName',a:2},
-  {l:'(DoctorID, VisitDate) → RoomNo',a:3}],DEP,'Compare each left side with the key (PatientNo, VisitDate).','PatientNo is part of the key, so PName is partial. DoctorID is a non-key attribute that decides DName, so that is transitive. DoctorID + VisitDate decides RoomNo (R4) but cannot identify a visit, which is a BCNF problem.'),
- MCQ('Which business rule gives the dependency <b>(DoctorID, VisitDate) → RoomNo</b>?',['R4','R1','R3','R6'],0,'Find the rule about rooms and days.','R4: a doctor uses one room for the whole day. Knowing the doctor and the day tells you the room.'),
- MCQ('Why is <b>DoctorID → DName</b> transitive and not partial?',['DoctorID is not part of the primary key, so DName reaches the key through DoctorID','DoctorID is the primary key','DName is part of the primary key','Because Dr Tan appears three times'],0,'Is DoctorID inside the key (PatientNo, VisitDate)?','Partial means part of the key. DoctorID is outside the key, so the chain is (PatientNo, VisitDate) → DoctorID → DName: transitive.'),
- MCQ('Can <b>DoctorID + VisitDate</b> identify one row of the 1NF table?',['No: D10 on 3-Mar-26 appears in two rows','Yes: it is the primary key','Yes: every doctor works once a day','No: DoctorID is NULL'],0,'Look for D10 and 3-Mar-26 in the table.','D10 saw P01 and P02 on 3-Mar-26, so this pair repeats. It decides RoomNo but is not a candidate key, which breaks BCNF.'),
- MUL('Which attributes will <b>leave</b> the main table at some point (2NF, 3NF or BCNF)?',['PName','DName','RoomNo','Diagnosis','VisitTime','DoctorID'],[0,1,2],'Look at the right-hand side of the three problem dependencies.','PName (partial), DName (transitive) and RoomNo (BCNF) move out. DoctorID stays as a foreign key; VisitTime and Diagnosis stay because they depend on the whole key.')]},
-{id:'C',name:'Clinic: Split to BCNF',c:'#7a45ff',intro:'Now follow your dependency labels. For each problem: <b>copy the determinant</b> into a new table as its key, and <b>move the dependents</b>.',tab:C_RULES+C_1NF,steps:[
- MCQ('<b>2NF:</b> which new table removes the partial dependency?',['Patient ( PatientNo, PName )','Doctor ( DoctorID, DName )','Visit ( PatientNo, PName )','Room ( RoomNo, VisitDate )'],0,'Fix the partial dependency first.','PatientNo → PName moves to Patient. PatientNo becomes its primary key.'),
- MCQ('After creating Patient, what happens to <b>PatientNo</b> in the visit table?',['It stays, as a foreign key and as part of the key','It is deleted','It is renamed to PName','It moves to the Doctor table'],0,'Copy the determinant, move the dependents.','The determinant is copied, not moved. PatientNo stays in the visit table so each visit still points to a patient.'),
- MCQ('<b>3NF:</b> which new table removes the transitive dependency?',['Doctor ( DoctorID, DName ), with DoctorID kept in the visit table','Doctor ( DName, Diagnosis )','Patient ( PatientNo, DName )','DoctorRoom ( DoctorID, RoomNo )'],0,'Follow the chain DoctorID → DName.','DoctorID → DName moves to Doctor. DoctorID stays in the visit table as a foreign key.'),
- MCQ('<b>BCNF:</b> which design fixes (DoctorID, VisitDate) → RoomNo?',['DoctorRoom ( DoctorID, VisitDate, RoomNo ), and RoomNo is removed from the visit table','Delete RoomNo completely','Room ( RoomNo ) only','Add RoomNo to Patient'],0,'The troublesome determinant becomes the key of a new table.','DoctorRoom has the key DoctorID + VisitDate, so its determinant is now a key. Each doctor’s room for a day is stored once.'),
- NUM('How many rows does <b>DoctorRoom</b> have?',3,'Count each different doctor-and-day pair.','D10 on 3-Mar-26, D20 on 10-Mar-26 and D10 on 17-Mar-26: 3 rows. The repeated room R1 is now stored once.'),
- MCQ('What are the columns of the final <b>Visit</b> table?',['Visit ( PatientNo, VisitDate, VisitTime, DoctorID, Diagnosis )','Visit ( PatientNo, PName, VisitDate, RoomNo )','Visit ( DoctorID, DName, RoomNo )','Visit ( PatientNo, VisitDate )'],0,'Remove PName, DName and RoomNo. Keep the links.','The key PatientNo + VisitDate, the facts that need the whole key, and DoctorID as a foreign key.'),
- NUM('How many tables are in the final <b>BCNF</b> design?',4,'Count Visit and the three new tables.','Patient, Doctor, DoctorRoom and Visit: 4 tables, linked by PatientNo and DoctorID.'),
- BLD('2NF',CV_COLS,C_NAMES,[CB.T1],[CB.P,CB.V2],'Only the partial dependency moves out. Copy its determinant into a new table and move what depends on it. The visit table keeps its two-part key.','2NF: Patient ( <u>PatientNo</u>, PName ) and Visit ( <u>PatientNo</u>*, <u>VisitDate</u>, VisitTime, DoctorID, DName, RoomNo, Diagnosis ). PatientNo stays in Visit as a foreign key.'),
- BLD('3NF',CV_COLS,C_NAMES,[CB.P,CB.V2],[CB.P,CB.D,CB.V3],'Find the non-key attribute that decides another one. It becomes the key of a new table, and stays behind as a foreign key.','3NF: Patient, Doctor ( <u>DoctorID</u>, DName ) and Visit without DName. DoctorID stays in Visit as a foreign key.'),
- BLD('BCNF',CV_COLS,C_NAMES,[CB.P,CB.D,CB.V3],[CB.P,CB.D,CB.DR,CB.VB],'Which determinant is not a candidate key? Make it the key of a new table together with what it decides.','BCNF: Patient, Doctor, DoctorRoom ( <u>DoctorID</u>, <u>VisitDate</u>, RoomNo ) and Visit ( <u>PatientNo</u>, <u>VisitDate</u>, VisitTime, DoctorID*, Diagnosis ).')],ord:[0,1,7,2,8,3,9,4,5,6]},
+  {l:'(MatricNo, CourseCode) → Semester, Grade',a:0},
+  {l:'MatricNo → SName',a:1},
+  {l:'CourseCode → CourseName, CreditHours, StaffID',a:1},
+  {l:'StaffID → LName, Department',a:2},
+  {l:'Grade → GradePoint',a:2}],DEP,'Compare each left side with the key (MatricNo, CourseCode).','MatricNo and CourseCode are each part of the key, so their dependencies are partial. StaffID and Grade are non-key attributes that decide other attributes, so those dependencies are transitive.'),
+ MCQ('Which business rule gives the dependency <b>CourseCode → StaffID</b>?',['R4','R1','R5','R6'],0,'Find the rule about courses and lecturers.','R4: each course is assigned to one lecturer. Knowing the course tells you the lecturer.'),
+ MCQ('Why is <b>Grade → GradePoint</b> transitive and not partial?',['Grade is not part of the primary key, so GradePoint reaches the key through Grade','Grade is the primary key','GradePoint is part of the primary key','Because A appears twice'],0,'Is Grade inside the key (MatricNo, CourseCode)?','Partial means part of the key. Grade is outside the key, so the chain is (MatricNo, CourseCode) → Grade → GradePoint: transitive.'),
+ MCQ('<b>BCNF check:</b> is there a determinant that is not a candidate key, apart from the partial and transitive ones?',['No: every other determinant is the key itself, so BCNF will need no extra table','Yes: Semester decides Grade','Yes: CreditHours decides CourseName','Yes: SName decides MatricNo'],0,'List every left side of your dependencies. Is any of them still a problem after 2NF and 3NF?','The only left sides are the key, MatricNo, CourseCode, StaffID and Grade. After 2NF and 3NF each of them is the key of its own table, so the case reaches BCNF with no extra split.'),
+ MUL('Which attributes will <b>leave</b> the main registration table at some point (2NF or 3NF)?',['SName','CourseName','StaffID','LName','GradePoint','Semester','Grade'],[0,1,2,3,4],'Look at the right-hand side of the four problem dependencies.','SName, CourseName and StaffID leave in 2NF (StaffID travels with the course), LName leaves with them, and GradePoint leaves in 3NF. Semester and Grade depend on the whole key, so they stay.')]},
+{id:'C',name:'University: Split to BCNF',c:'#7a45ff',intro:'Now follow your dependency labels. For each problem: <b>copy the determinant</b> into a new table as its key, and <b>move the dependents</b>.',tab:C_RULES+C_1NF,steps:[
+ MCQ('<b>2NF:</b> which new tables remove the two partial dependencies?',['Student ( MatricNo, SName ) and Course ( CourseCode, CourseName, CreditHours, StaffID, LName, Department )','Student ( MatricNo, SName ) only','Lecturer ( StaffID, LName, Department )','Course ( CourseCode, Grade )'],0,'There is one partial dependency on each part of the key.','MatricNo → SName moves to Student. CourseCode → CourseName, CreditHours, StaffID moves to Course, and LName and Department travel with StaffID for now.'),
+ MCQ('After 2NF, what is left in the <b>Registration</b> table?',['Registration ( MatricNo, CourseCode, Semester, Grade, GradePoint )','Registration ( MatricNo, SName, Grade )','Registration ( CourseCode, StaffID )','Registration ( Semester, Grade )'],0,'Copy the determinants, move the dependents.','Both parts of the key stay (they are copied, not moved) as foreign keys. Semester, Grade and GradePoint are still there.'),
+ MCQ('<b>3NF:</b> which new tables remove the transitive dependencies?',['Lecturer ( StaffID, LName, Department ) and GradeScale ( Grade, GradePoint ), with StaffID and Grade kept as foreign keys','Lecturer ( LName, Department ) with StaffID removed from Course','GradeScale ( GradePoint ) only','Department ( Department, CourseCode )'],0,'Follow the chains StaffID → LName, Department and Grade → GradePoint.','StaffID → LName, Department moves to Lecturer and StaffID stays in Course. Grade → GradePoint moves to GradeScale and Grade stays in Registration.'),
+ MCQ('<b>BCNF:</b> what must change in the 3NF tables?',['Nothing: in every table each determinant is a candidate key, so they are already in BCNF','Split Registration again','Remove Semester','Merge Lecturer into Course'],0,'Check each table: is every determinant a key of that table?','Student, Course, Lecturer, GradeScale and Registration each have only one determinant, their own key. BCNF is reached with no new table.'),
+ NUM('How many rows does <b>Lecturer</b> have?',3,'Count each different staff ID.','L01, L02 and L03: 3 rows. Dr Farah and IT are now stored once.'),
+ NUM('How many rows does <b>GradeScale</b> have?',3,'Count each different grade in the data.','A, B+ and A-: 3 rows. Each grade point is now stored once.'),
+ NUM('How many tables are in the final <b>BCNF</b> design?',5,'Student, Course, Registration and the two tables from 3NF.','Student, Course, Lecturer, GradeScale and Registration: 5 tables.'),
+ BLD('2NF',CV_COLS,C_NAMES,[CB.T1],[CB.ST,CB.CO2,CB.RG2],'There are two partial dependencies, one on each part of the key. Each one gets its own table. LName and Department travel with StaffID for now.','2NF: Student ( <u>MatricNo</u>, SName ), Course ( <u>CourseCode</u>, CourseName, CreditHours, StaffID, LName, Department ) and Registration ( <u>MatricNo</u>*, <u>CourseCode</u>*, Semester, Grade, GradePoint ).'),
+ BLD('3NF',CV_COLS,C_NAMES,[CB.ST,CB.CO2,CB.RG2],[CB.ST,CB.CO3,CB.LE,CB.GS,CB.RG3],'Two tables still have a chain through a non-key attribute. Split each chain into its own table, and keep the determinant behind as a foreign key.','3NF: Lecturer ( <u>StaffID</u>, LName, Department ) and GradeScale ( <u>Grade</u>, GradePoint ). Course keeps StaffID* and Registration keeps Grade*. These 5 tables are also in BCNF.')],ord:[0,1,7,2,8,3,4,5,6]},
 {id:'D',name:'Tuition: Story to 1NF',c:'#e8731a',intro:'Case 2 begins. A new business, a new story. Read the <b>scenario</b> and the <b>rules</b> before you touch the table.',tab:T_STORY+T_RULES+T_UNF,steps:[
  MCQ('Read the scenario. Which statement is true at Pusat Tuisyen Cemerlang?',['A tutor teaches only one subject, but Mathematics can have several tutors','A student can take only one subject','Every subject has only one tutor','A tutor can teach any subject'],0,'Read the second paragraph and rules R5 and R6.','Each tutor is hired for one subject (R5), and a popular subject has several tutors (R6). This rule matters later for BCNF.'),
  MCQ('Which group of columns is the <b>repeating group</b> under each student?',['StudentID, SName, SchoolCode, SchoolName','SubjectCode, SubjectName, Fee, TutorID, EnrolDate','Only TutorID','There is no repeating group'],1,'Which columns get several lines under one StudentID?','S01 and S02 each enrol in two subjects, so the subject details repeat. The student and school details are written once.'),
@@ -424,7 +419,7 @@ function nav(){const items=[['dash','Dashboard','#7a45ff'],['vid','Video (option
 function render(){const m=!S.u?regView():view==='dash'?dashView():view==='lb'?lbView():view==='vid'?vidView():view==='res'?resView():actView();$('#app').innerHTML=(S.u?nav():'')+`<main style="${S.u?'':'grid-column:1/-1;margin:0 auto'}">${m}</main>`;bind();window.scrollTo(0,0)}
 function bind(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g.startsWith('A_')){openAct(g.slice(2))}else{view=g;render();if(g==='lb')loadLb()}});
  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openAct(b.dataset.open))}
-function regView(){return `<h2>Register to begin <span class="lv">TOPIC 6 · PRACTICE</span></h2>${bubble('Welcome to the step-by-step practice. You get two new case files: a clinic and a tuition centre. For each one, read the story and the business rules, then work through UNF, 1NF, the dependency diagram, 2NF, 3NF and BCNF. Your results go to your lecturer when everything is complete.')}
+function regView(){return `<h2>Register to begin <span class="lv">TOPIC 6 · PRACTICE</span></h2>${bubble('Welcome to the step-by-step practice. You get two new case files: a university course registration and a tuition centre. For each one, read the story and the business rules, then work through UNF, 1NF, the dependency diagram, 2NF, 3NF and BCNF. Your results go to your lecturer when everything is complete.')}
  <div class="card"><label class="f" for="rn">Full name</label><input type="text" class="w" id="rn" autocomplete="off"><label class="f" for="rm">Matric number</label><input type="text" class="w" id="rm" placeholder="e.g. AI240123" autocomplete="off"><label class="f" for="rs">Section</label><select class="w" id="rs"><option value="">Select section…</option>${[1,2,3,4,5,6].map(n=>`<option>Sec ${n}</option>`).join('')}</select>
  <fieldset class="avs"><legend>Choose your avatar</legend>${AV.map((_,i)=>`<label class="avo"><input type="radio" name="av" value="${i}" ${i===0?'checked':''}>${ava(i,64)}</label>`).join('')}</fieldset><button class="b" id="go">Start</button><span class="mu" id="re"></span></div>`}
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='go'){const n=$('#rn').value.trim(),m=$('#rm').value.trim().toUpperCase(),s=$('#rs').value,av=+(document.querySelector('input[name=av]:checked')||{value:0}).value;
@@ -434,7 +429,7 @@ function dashView(){const dn=ACT.reduce((n,a)=>n+doneCnt(a),0),tt=totalSteps(),p
  return `<div class="brief"><div class="bl"><div class="who"><div class="ava-lg">${ava(S.u.av,84)}</div><div><h2>${esc(S.u.name)}</h2><div class="meta">${esc(S.u.matric)} · ${esc(S.u.sec)}</div><div style="margin-top:6px"><span class="rank">${rankOf(S.xp)}</span><span class="meta">${S.xp} XP</span></div></div></div>
  <div><div class="xpbar"><i style="width:${pc}%"></i></div><div class="xpl"><span>${dn} of ${tt} clues solved</span><span>${S.tot?Math.round(S.ok/S.tot*100):0}% first-try accuracy</span></div></div>
  <div>${allDone()?'<span class="stamp">CASE SOLVED</span> ':''}${allDone()?`<button class="b" id="snd">${S.sent?'Send again':'Send my results'}</button>`:''}<button class="b2" id="rst">Reset progress</button></div></div><div class="bdex">${dex(96,allDone()?'joy':'')}<div class="bub"><span class="who">DEX</span>${allDone()?'All cases closed!':dn?'Keep going, detective!':'Pick a case to start.'}</div></div></div>
- ${bubble(allDone()?'Every case is closed. Excellent work. Check the leaderboard.':'Cases A to C are the clinic, D to F are the tuition centre. Always start by reading the story and the rules. Work in order. If an answer is wrong I will give a hint, but never the answer, so keep trying.')}
+ ${bubble(allDone()?'Every case is closed. Excellent work. Check the leaderboard.':'Cases A to C are the university, D to F are the tuition centre. Always start by reading the story and the rules. Work in order. If an answer is wrong I will give a hint, but never the answer, so keep trying.')}
  <div class="grid">${ACT.map(a=>{const d=doneCnt(a),n=a.steps.length;return `<button class="card" style="--c:${a.c}" data-open="${a.id}"><span class="ic">${a.id}</span><h3>${esc(a.name)}</h3><span class="mu">${d} / ${n} clues</span><span class="pill ${d===n?'ok':''}">${d===n?'Solved':d?'In progress':'Open case'}</span></button>`}).join('')}</div>`}
 function openAct(id){aid=id;view='act';const a=ACT.find(x=>x.id===id);if(!order[id])order[id]=a.ord?a.ord.slice():a.shuffle?shuf(a.steps.map((_,i)=>i)):a.steps.map((_,i)=>i);
  const first=order[id].findIndex(k=>!(st(id,k)&&st(id,k).ok));si=first<0?0:first;mood='';lastFb='';render()}
