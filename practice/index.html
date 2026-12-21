@@ -85,6 +85,7 @@ select:focus,input:focus{border-color:var(--E);box-shadow:0 0 0 3px rgba(0,150,1
 .phtabs button.on{background:#0c9a5e;color:#fff;border-color:#0c9a5e}.phtabs button:disabled{opacity:.45;cursor:not-allowed}
 .phnote{font-size:13.5px;color:var(--mu);margin:4px 0 2px}.phgrid{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.phgrid .dtw{margin:6px 0}
 .phgrid .new .cap{color:#0c9a5e}.fk{font-style:italic;color:#7a45ff}.fkt{font-size:10px;background:#efe9ff;color:#7a45ff;border-radius:2px;padding:0 3px;margin-left:3px;font-style:normal}
+.phdraw{background:#fff8ec;border:1px dashed #e8731a;border-radius:3px;padding:10px 14px;margin:8px 0;font-size:14.5px;line-height:1.55}.phdraw .b{margin-top:8px}
 .phkey{font-size:12.5px;color:var(--mu);margin-top:6px}
 .story,.rules{border:1px solid var(--ln);border-radius:3px;background:#fff;margin:10px 0;padding:4px 14px 10px}
 .story{border-left:4px solid #e8731a}.rules{border-left:4px solid #7a45ff}
@@ -261,8 +262,13 @@ const T_PH={
  'BCNF':{need:[0,1,2,3,4,5,6],note:'BCNF problem removed: TutorID → SubjectCode moved to TutorSubject. Final design: 5 tables.',html:T_STU3(0)+T_SCH(0)+T_SUB(0)+ptbl('TutorSubject',['TutorID','SubjectCode'],pick(TR,[7,4]).sort(),[0],[1],1)+ptbl('Enrolment',['StudentID','TutorID','EnrolDate'],pick(TR,[0,7,8]),[0,1],[0,1])}};
 const PHASES={C:C_PH,F:T_PH};let phSel={};
 function phOpen(id,ph){const d=PHASES[id][ph];return !d.need||d.need.every(k=>{const c=st(id,k);return c&&c.ok})}
+const PHCNT={C:{'2NF':2,'3NF':3,'BCNF':4},F:{'2NF':3,'3NF':4,'BCNF':5}};
+function phSeen(id,ph){return ph==='1NF'||!!((S.phv||{})[id+ph])}
 function phaseView(id){const P=PHASES[id];if(!P)return '';const names=Object.keys(P),open=names.filter(n=>phOpen(id,n));let cur=phSel[id];if(!cur||!open.includes(cur))cur=open[open.length-1];
- return `<details class="phases" open><summary>Tables so far · 1NF → 2NF → 3NF → BCNF</summary><div class="phtabs">${names.map(n=>`<button data-ph="${n}" data-pid="${id}" class="${n===cur?'on':''}" ${open.includes(n)?'':'disabled title="Solve the clues for this step to unlock it"'}>${open.includes(n)?'':'🔒 '}${n}</button>`).join('')}</div><div class="phnote">${P[cur].note}</div><div class="phgrid">${P[cur].html}</div><div class="phkey"><span class="pk">Underlined</span> = primary key · <span class="fk">Purple</span><span class="fkt">FK</span> = foreign key · “new” = table created at this step. Locked steps open when you solve their clues.</div></details>`}
+ const seen=phSeen(id,cur),n=(PHCNT[id]||{})[cur];
+ const body=seen?`<div class="phnote">${P[cur].note}</div><div class="phgrid">${P[cur].html}</div>`:`<div class="phdraw"><b>✏️ Exam practice: draw the ${cur} tables on paper first.</b><br>In the exam you must draw <b>every table at every step</b>. Write all ${n} table${n>1?'s':''} for ${cur}: the table name, every column, some rows of data, the <u>primary key</u> underlined and each foreign key marked FK. Then check your drawing.<br><button class="b" data-phshow="${cur}" data-pid="${id}">I have drawn them · show the ${cur} tables</button></div>`;
+ return `<details class="phases" open><summary>Tables so far · 1NF → 2NF → 3NF → BCNF</summary><div class="phtabs">${names.map(n=>`<button data-ph="${n}" data-pid="${id}" class="${n===cur?'on':''}" ${open.includes(n)?'':'disabled title="Solve the clues for this step to unlock it"'}>${open.includes(n)?(phSeen(id,n)?'':'✏️ '):'🔒 '}${n}</button>`).join('')}</div>${body}<div class="phkey"><span class="pk">Underlined</span> = primary key · <span class="fk">Purple</span><span class="fkt">FK</span> = foreign key · “new” = table created at this step · 🔒 opens when you solve its clues · ✏️ draw it first, then check.</div></details>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-phshow]');if(!b)return;S.phv=S.phv||{};S.phv[b.dataset.pid+b.dataset.phshow]=1;save();phSel[b.dataset.pid]=b.dataset.phshow;const y=scrollY;render();scrollTo(0,y)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b||b.disabled)return;phSel[b.dataset.pid]=b.dataset.ph;const y=scrollY;render();scrollTo(0,y)},true);
 
 /* ---------- Activities ---------- */
