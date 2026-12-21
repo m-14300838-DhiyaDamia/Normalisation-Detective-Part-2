@@ -85,8 +85,20 @@ select:focus,input:focus{border-color:var(--E);box-shadow:0 0 0 3px rgba(0,150,1
 .phtabs button.on{background:#0c9a5e;color:#fff;border-color:#0c9a5e}.phtabs button:disabled{opacity:.45;cursor:not-allowed}
 .phnote{font-size:13.5px;color:var(--mu);margin:4px 0 2px}.phgrid{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.phgrid .dtw{margin:6px 0}
 .phgrid .new .cap{color:#0c9a5e}.fk{font-style:italic;color:#7a45ff}.fkt{font-size:10px;background:#efe9ff;color:#7a45ff;border-radius:2px;padding:0 3px;margin-left:3px;font-style:normal}
-.phdraw{background:#fff8ec;border:1px dashed #e8731a;border-radius:3px;padding:10px 14px;margin:8px 0;font-size:14.5px;line-height:1.55}.phdraw .b{margin-top:8px}
 .phkey{font-size:12.5px;color:var(--mu);margin-top:6px}
+.bld{margin-top:6px}.pool{border:1px dashed var(--V);border-radius:4px;padding:8px 10px;background:#faf8ff;margin-bottom:10px}
+.pool .cap,.bhelp{font:12px 'Share Tech Mono',monospace;color:var(--mu);letter-spacing:.04em}.pool .cap{margin-bottom:6px;text-transform:uppercase}
+.ch{display:inline-flex;align-items:center;gap:3px;border:1px solid #b9aef0;background:#fff;border-radius:16px;padding:4px 6px 4px 10px;margin:3px;font:14px 'Share Tech Mono',monospace;cursor:grab;user-select:none;touch-action:manipulation}
+.pool .ch{padding:5px 10px}.ch.sel{outline:3px solid #e8731a;outline-offset:1px}.ch.pk>.nm{text-decoration:underline;text-decoration-thickness:2px;font-weight:700}.ch.fk>.nm{color:#7a45ff;font-style:italic}
+.ch button{border:1px solid var(--ln);background:#f4f2fc;border-radius:10px;font:10.5px 'Share Tech Mono',monospace;padding:1px 5px;cursor:pointer;color:var(--mu)}
+.ch button.on{background:#1a1640;color:#fff;border-color:#1a1640}.ch button.fkb.on{background:#7a45ff;border-color:#7a45ff}.ch button.xb{border:none;background:none;font-size:13px;padding:0 3px}
+.btabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.bt{border:2px solid var(--ln);border-radius:4px;background:#fff;display:flex;flex-direction:column}.bt.ok{border-color:#0c9a5e;background:#f2fbf6}.bt.half{border-color:#e8731a;background:#fff8ef}.bt.bad{border-color:#d6179c;background:#fff4fa}
+.bth{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--ln)}.bth select{flex:1;font:14px 'Share Tech Mono',monospace;padding:4px}.bth button{border:none;background:none;cursor:pointer;color:var(--mu);font-size:15px}
+.btb{min-height:74px;padding:6px;flex:1}.btb:empty::before{content:'Drop or tap to place attributes here';color:#aaa;font-size:13px;display:block;padding:18px 6px;text-align:center}
+.btb.hov,.pool.hov{background:#efeaff}.bmsg{font-size:13px;padding:4px 8px 6px}.bt.ok .bmsg{color:#0c9a5e}.bt.half .bmsg{color:#b85400}.bt.bad .bmsg{color:#b0127f}
+.badd{border:2px dashed var(--ln);border-radius:4px;background:none;min-height:110px;font:14px 'Share Tech Mono',monospace;color:var(--mu);cursor:pointer}
+.bhelp{margin-top:8px;line-height:1.6}.bld.done .ch{cursor:default}
 .story,.rules{border:1px solid var(--ln);border-radius:3px;background:#fff;margin:10px 0;padding:4px 14px 10px}
 .story{border-left:4px solid #e8731a}.rules{border-left:4px solid #7a45ff}
 .story .cap,.rules .cap{font:12px 'Share Tech Mono',monospace;color:var(--mu);padding:6px 0 2px;letter-spacing:.06em;text-transform:uppercase}
@@ -248,28 +260,84 @@ const C_PAT=n=>ptbl('Patient',['PatientNo','PName'],pick(CR,[0,1]),[0],[],n);
 const C_DOC=n=>ptbl('Doctor',['DoctorID','DName'],pick(CR,[4,5]),[0],[],n);
 const C_PH={
  '1NF':{note:'One table. Key: PatientNo + VisitDate. Still has a partial, a transitive and a BCNF problem.',html:ptbl('ClinicVisit',CV_COLS,CR,[0,2])},
- '2NF':{need:[0,1],note:'Partial dependency removed: PatientNo → PName moved to Patient. PatientNo stays in Visit as FK.',html:C_PAT(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','DName','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,5,6,7]),[0,1],[0])},
- '3NF':{need:[0,1,2],note:'Transitive dependency removed: DoctorID → DName moved to Doctor. DoctorID stays in Visit as FK.',html:C_PAT(0)+C_DOC(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,6,7]),[0,1],[0,3])},
- 'BCNF':{need:[0,1,2,3,4,5,6],note:'BCNF problem removed: (DoctorID, VisitDate) → RoomNo moved to DoctorRoom. Final design: 4 tables.',html:C_PAT(0)+C_DOC(0)+ptbl('DoctorRoom',['DoctorID','VisitDate','RoomNo'],pick(CR,[4,2,6]),[0,1],[0],1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','Diagnosis'],pick(CR,[0,2,3,4,7]),[0,1],[0,3])}};
+ '2NF':{need:[7],note:'Partial dependency removed: PatientNo → PName moved to Patient. PatientNo stays in Visit as FK.',html:C_PAT(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','DName','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,5,6,7]),[0,1],[0])},
+ '3NF':{need:[8],note:'Transitive dependency removed: DoctorID → DName moved to Doctor. DoctorID stays in Visit as FK.',html:C_PAT(0)+C_DOC(1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','RoomNo','Diagnosis'],pick(CR,[0,2,3,4,6,7]),[0,1],[0,3])},
+ 'BCNF':{need:[9],note:'BCNF problem removed: (DoctorID, VisitDate) → RoomNo moved to DoctorRoom. Final design: 4 tables.',html:C_PAT(0)+C_DOC(0)+ptbl('DoctorRoom',['DoctorID','VisitDate','RoomNo'],pick(CR,[4,2,6]),[0,1],[0],1)+ptbl('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','Diagnosis'],pick(CR,[0,2,3,4,7]),[0,1],[0,3])}};
 const TR=[['S01','Aina','SC1','SMK Pagoh','MAT','Mathematics','80','T1','3-Jan-26'],['S01','Aina','SC1','SMK Pagoh','SCI','Science','90','T3','5-Jan-26'],['S02','Haziq','SC2','SMK Bukit Pasir','MAT','Mathematics','80','T2','4-Jan-26'],['S02','Haziq','SC2','SMK Bukit Pasir','ENG','English','70','T4','4-Jan-26'],['S03','Wei Jie','SC1','SMK Pagoh','MAT','Mathematics','80','T1','6-Jan-26']];
 const T_SUB=n=>ptbl('Subject',['SubjectCode','SubjectName','Fee'],pick(TR,[4,5,6]),[0],[],n);
 const T_STU3=n=>ptbl('Student',['StudentID','SName','SchoolCode'],pick(TR,[0,1,2]),[0],[2],n);
 const T_SCH=n=>ptbl('School',['SchoolCode','SchoolName'],pick(TR,[2,3]),[0],[],n);
 const T_PH={
  '1NF':{note:'One table. Key: StudentID + SubjectCode. Still has two partial, one transitive and one BCNF problem.',html:ptbl('Enrolment',TE_COLS,TR,[0,4])},
- '2NF':{need:[0],note:'Two partial dependencies removed: StudentID → SName, SchoolCode (with SchoolName for now) and SubjectCode → SubjectName, Fee.',html:ptbl('Student',['StudentID','SName','SchoolCode','SchoolName'],pick(TR,[0,1,2,3]),[0],[],1)+T_SUB(1)+ptbl('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],pick(TR,[0,4,7,8]),[0,1],[0,1])},
- '3NF':{need:[0,1],note:'Transitive dependency removed: SchoolCode → SchoolName moved to School. SchoolCode stays in Student as FK.',html:T_STU3(0)+T_SCH(1)+T_SUB(0)+ptbl('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],pick(TR,[0,4,7,8]),[0,1],[0,1])},
- 'BCNF':{need:[0,1,2,3,4,5,6],note:'BCNF problem removed: TutorID → SubjectCode moved to TutorSubject. Final design: 5 tables.',html:T_STU3(0)+T_SCH(0)+T_SUB(0)+ptbl('TutorSubject',['TutorID','SubjectCode'],pick(TR,[7,4]).sort(),[0],[1],1)+ptbl('Enrolment',['StudentID','TutorID','EnrolDate'],pick(TR,[0,7,8]),[0,1],[0,1])}};
+ '2NF':{need:[7],note:'Two partial dependencies removed: StudentID → SName, SchoolCode (with SchoolName for now) and SubjectCode → SubjectName, Fee.',html:ptbl('Student',['StudentID','SName','SchoolCode','SchoolName'],pick(TR,[0,1,2,3]),[0],[],1)+T_SUB(1)+ptbl('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],pick(TR,[0,4,7,8]),[0,1],[0,1])},
+ '3NF':{need:[8],note:'Transitive dependency removed: SchoolCode → SchoolName moved to School. SchoolCode stays in Student as FK.',html:T_STU3(0)+T_SCH(1)+T_SUB(0)+ptbl('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],pick(TR,[0,4,7,8]),[0,1],[0,1])},
+ 'BCNF':{need:[9],note:'BCNF problem removed: TutorID → SubjectCode moved to TutorSubject. Final design: 5 tables.',html:T_STU3(0)+T_SCH(0)+T_SUB(0)+ptbl('TutorSubject',['TutorID','SubjectCode'],pick(TR,[7,4]).sort(),[0],[1],1)+ptbl('Enrolment',['StudentID','TutorID','EnrolDate'],pick(TR,[0,7,8]),[0,1],[0,1])}};
 const PHASES={C:C_PH,F:T_PH};let phSel={};
 function phOpen(id,ph){const d=PHASES[id][ph];return !d.need||d.need.every(k=>{const c=st(id,k);return c&&c.ok})}
-const PHCNT={C:{'2NF':2,'3NF':3,'BCNF':4},F:{'2NF':3,'3NF':4,'BCNF':5}};
-function phSeen(id,ph){return ph==='1NF'||!!((S.phv||{})[id+ph])}
 function phaseView(id){const P=PHASES[id];if(!P)return '';const names=Object.keys(P),open=names.filter(n=>phOpen(id,n));let cur=phSel[id];if(!cur||!open.includes(cur))cur=open[open.length-1];
- const seen=phSeen(id,cur),n=(PHCNT[id]||{})[cur];
- const body=seen?`<div class="phnote">${P[cur].note}</div><div class="phgrid">${P[cur].html}</div>`:`<div class="phdraw"><b>✏️ Exam practice: draw the ${cur} tables on paper first.</b><br>In the exam you must draw <b>every table at every step</b>. Write all ${n} table${n>1?'s':''} for ${cur}: the table name, every column, some rows of data, the <u>primary key</u> underlined and each foreign key marked FK. Then check your drawing.<br><button class="b" data-phshow="${cur}" data-pid="${id}">I have drawn them · show the ${cur} tables</button></div>`;
- return `<details class="phases" open><summary>Tables so far · 1NF → 2NF → 3NF → BCNF</summary><div class="phtabs">${names.map(n=>`<button data-ph="${n}" data-pid="${id}" class="${n===cur?'on':''}" ${open.includes(n)?'':'disabled title="Solve the clues for this step to unlock it"'}>${open.includes(n)?(phSeen(id,n)?'':'✏️ '):'🔒 '}${n}</button>`).join('')}</div>${body}<div class="phkey"><span class="pk">Underlined</span> = primary key · <span class="fk">Purple</span><span class="fkt">FK</span> = foreign key · “new” = table created at this step · 🔒 opens when you solve its clues · ✏️ draw it first, then check.</div></details>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-phshow]');if(!b)return;S.phv=S.phv||{};S.phv[b.dataset.pid+b.dataset.phshow]=1;save();phSel[b.dataset.pid]=b.dataset.phshow;const y=scrollY;render();scrollTo(0,y)},true);
+ return `<details class="phases" open><summary>Tables so far · 1NF → 2NF → 3NF → BCNF</summary><div class="phtabs">${names.map(n=>`<button data-ph="${n}" data-pid="${id}" class="${n===cur?'on':''}" ${open.includes(n)?'':'disabled title="Build the tables for this step to unlock it"'}>${open.includes(n)?'':'🔒 '}${n}</button>`).join('')}</div><div class="phnote">${P[cur].note}</div><div class="phgrid">${P[cur].html}</div><div class="phkey"><span class="pk">Underlined</span> = primary key · <span class="fk">Purple</span><span class="fkt">FK</span> = foreign key · “new” = table created at this step · 🔒 opens when you build that step's tables correctly.</div></details>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b||b.disabled)return;phSel[b.dataset.pid]=b.dataset.ph;const y=scrollY;render();scrollTo(0,y)},true);
+
+/* ---------- Table builder (drag or tap attributes into tables) ---------- */
+const TB=(n,c,pk,fk=[],opt=[],al=[])=>({n,c,pk,fk,opt,al});
+const C_NAMES=['ClinicVisit','Patient','Doctor','Visit','DoctorRoom','Room','Diagnosis'],T_NAMES=['Enrolment','Student','School','Subject','TutorSubject','Tutor','Fee'];
+const CB={T1:TB('ClinicVisit',CV_COLS,['PatientNo','VisitDate']),P:TB('Patient',['PatientNo','PName'],['PatientNo']),D:TB('Doctor',['DoctorID','DName'],['DoctorID']),
+ V2:TB('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','DName','RoomNo','Diagnosis'],['PatientNo','VisitDate'],['PatientNo'],[],['ClinicVisit']),
+ V3:TB('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','RoomNo','Diagnosis'],['PatientNo','VisitDate'],['PatientNo','DoctorID'],[],['ClinicVisit']),
+ DR:TB('DoctorRoom',['DoctorID','VisitDate','RoomNo'],['DoctorID','VisitDate'],['DoctorID']),
+ VB:TB('Visit',['PatientNo','VisitDate','VisitTime','DoctorID','Diagnosis'],['PatientNo','VisitDate'],['PatientNo','DoctorID'],['VisitDate'],['ClinicVisit'])};
+const TBX={T1:TB('Enrolment',TE_COLS,['StudentID','SubjectCode']),S2:TB('Student',['StudentID','SName','SchoolCode','SchoolName'],['StudentID']),Su:TB('Subject',['SubjectCode','SubjectName','Fee'],['SubjectCode']),
+ E2:TB('Enrolment',['StudentID','SubjectCode','TutorID','EnrolDate'],['StudentID','SubjectCode'],['StudentID','SubjectCode']),S3:TB('Student',['StudentID','SName','SchoolCode'],['StudentID'],['SchoolCode']),
+ Sc:TB('School',['SchoolCode','SchoolName'],['SchoolCode']),TS:TB('TutorSubject',['TutorID','SubjectCode'],['TutorID'],['SubjectCode']),EB:TB('Enrolment',['StudentID','TutorID','EnrolDate'],['StudentID','TutorID'],['StudentID','TutorID'])};
+const BLD=(ph,attrs,names,start,want,h,e)=>({t:'build',ph,attrs,names,start,want,h,e,
+ q:`<b>Build the ${ph} tables.</b> Start from the tables you already have. Drag (or tap) attributes into tables, add a new table where you need one, choose each table's name, and mark every <b>PK</b> and <b>FK</b>. In the exam you will draw exactly these tables.`});
+const BS={};let BSEL=null;
+const bKey=()=>aid+':'+order[aid][si];
+function bState(s){const k=bKey();if(!BS[k])BS[k]={tables:s.start.map(t=>({n:t.n,c:t.c.map(a=>({a,pk:t.pk.includes(a),fk:t.fk.includes(a)}))})),marks:[]};return BS[k]}
+const setEq=(x,y)=>x.length===y.length&&x.every(v=>y.includes(v));
+function bCheck(s){const B=bState(s),W=s.want,used=new Set();let good=0;B.marks=B.tables.map(t=>{const cols=t.c.map(x=>x.a);
+  if(!cols.length)return ['bad','Empty table: fill it or delete it.'];
+  if(new Set(cols).size!==cols.length)return ['bad','The same attribute appears twice in this table.'];
+  const wi=W.findIndex((w,i)=>!used.has(i)&&setEq(w.c,cols));
+  if(wi<0){const sup=W.some(w=>w.c.every(a=>cols.includes(a))),sub=W.some(w=>cols.every(a=>w.c.includes(a)));
+   return ['bad',sup?'This table still holds attributes that belong somewhere else at this step.':sub?'This table is missing an attribute.':'These columns do not make a correct table for this step.']}
+  used.add(wi);const w=W[wi],pk=t.c.filter(x=>x.pk).map(x=>x.a),fk=t.c.filter(x=>x.fk).map(x=>x.a),p=[];
+  if(!(t.n===w.n||w.al.includes(t.n)))p.push('the table name');if(!setEq(pk,w.pk))p.push('the primary key');
+  if(!(w.fk.every(a=>fk.includes(a))&&fk.every(a=>w.fk.includes(a)||w.opt.includes(a))))p.push('the foreign key(s)');
+  if(p.length)return ['half','Columns are right. Check '+p.join(' and ')+'.'];good++;return ['ok','Correct table ✓']});
+ const right=good===W.length&&B.tables.length===W.length;
+ const sum=right?'':`${good} of ${W.length} tables are fully correct.${B.tables.length<W.length?' You need more tables.':B.tables.length>W.length?' You have too many tables.':''}`;
+ return {right,sum}}
+function bView(s,ok){const B=bState(s),dis=ok;
+ if(ok)B.marks=B.marks.length?B.marks.map(()=>['ok','Correct table ✓']):B.tables.map(()=>['ok','Correct table ✓']);
+ const ch=(x,ti,ci)=>`<span class="ch ${x.pk?'pk':''} ${x.fk?'fk':''} ${BSEL&&BSEL.ti===ti&&BSEL.ci===ci?'sel':''}" ${dis?'':`draggable="true"`} data-ti="${ti}" data-ci="${ci}"><span class="nm">${esc(x.a)}</span>${dis?(x.fk?'<span class="fkt">FK</span>':''):`<button class="pkb ${x.pk?'on':''}" data-bpk="1">PK</button><button class="fkb ${x.fk?'on':''}" data-bfk="1">FK</button><button class="xb" data-bx="1" title="Remove">×</button>`}</span>`;
+ return `<div class="bld ${dis?'done':''}" id="bld">${dis?'':`<div class="pool" data-pool="1"><div class="cap">Attributes · drag or tap one, then drop or tap a table. You may copy an attribute into more than one table.</div>${s.attrs.map(a=>`<span class="ch ${BSEL&&BSEL.ti===-1&&BSEL.a===a?'sel':''}" draggable="true" data-pa="${esc(a)}"><span class="nm">${esc(a)}</span></span>`).join('')}</div>`}
+ <div class="btabs">${B.tables.map((t,ti)=>{const m=B.marks[ti];return `<div class="bt ${m?m[0]:''}"><div class="bth"><select data-bn="${ti}" ${dis?'disabled':''}><option value="">Table name…</option>${s.names.map(n=>`<option ${n===t.n?'selected':''}>${n}</option>`).join('')}</select>${dis?'':`<button data-bdel="${ti}" title="Delete table">🗑</button>`}</div><div class="btb" data-drop="${ti}">${t.c.map((x,ci)=>ch(x,ti,ci)).join('')}</div>${m?`<div class="bmsg">${m[1]}</div>`:''}</div>`}).join('')}${dis?'':`<button class="badd" data-badd="1">+ Add table</button>`}</div>
+ ${dis?'':`<div class="bhelp">Inside a table: <b>PK</b> marks the primary key (underlined), <b>FK</b> marks a foreign key (purple), × removes it. Drag an attribute back to the list to remove it, or between tables to move it.</div>`}</div>`}
+function bRedraw(){const a=ACT.find(x=>x.id===aid),k=order[aid][si],s=a.steps[k],el=$('#bld');if(el&&s.t==='build')el.outerHTML=bView(s,(st(aid,k)||{}).ok)}
+function bPlace(ti){const s=ACT.find(x=>x.id===aid).steps[order[aid][si]],B=bState(s);if(!BSEL)return;const T=B.tables[ti];
+ if(BSEL.ti===-1){if(!T.c.some(x=>x.a===BSEL.a))T.c.push({a:BSEL.a,pk:false,fk:false})}
+ else if(BSEL.ti!==ti){const x=B.tables[BSEL.ti].c.splice(BSEL.ci,1)[0];if(!T.c.some(y=>y.a===x.a))T.c.push(x)}
+ BSEL=null;B.marks=[];bRedraw()}
+function bRemoveSel(){const s=ACT.find(x=>x.id===aid).steps[order[aid][si]],B=bState(s);if(BSEL&&BSEL.ti>=0){B.tables[BSEL.ti].c.splice(BSEL.ci,1);B.marks=[]}BSEL=null;bRedraw()}
+document.addEventListener('click',e=>{const bl=e.target.closest('#bld');if(!bl||bl.classList.contains('done'))return;e.stopPropagation();
+ const s=ACT.find(x=>x.id===aid).steps[order[aid][si]],B=bState(s),t=e.target;
+ const chip=t.closest('.ch'),ti=chip&&chip.dataset.ti!==undefined?+chip.dataset.ti:null,ci=chip?+chip.dataset.ci:null;
+ if(t.closest('[data-bpk]')){const x=B.tables[ti].c[ci];x.pk=!x.pk;B.marks=[];return bRedraw()}
+ if(t.closest('[data-bfk]')){const x=B.tables[ti].c[ci];x.fk=!x.fk;B.marks=[];return bRedraw()}
+ if(t.closest('[data-bx]')){B.tables[ti].c.splice(ci,1);BSEL=null;B.marks=[];return bRedraw()}
+ if(t.closest('[data-bdel]')){B.tables.splice(+t.closest('[data-bdel]').dataset.bdel,1);BSEL=null;B.marks=[];return bRedraw()}
+ if(t.closest('[data-badd]')){B.tables.push({n:'',c:[]});B.marks=[];if(BSEL){bPlace(B.tables.length-1)}else bRedraw();return}
+ if(chip&&chip.dataset.pa){BSEL=(BSEL&&BSEL.ti===-1&&BSEL.a===chip.dataset.pa)?null:{ti:-1,a:chip.dataset.pa};return bRedraw()}
+ if(chip&&ti!==null){if(BSEL&&BSEL.ti===ti&&BSEL.ci===ci){BSEL=null}else if(BSEL&&BSEL.ti!==ti){return bPlace(ti)}else BSEL={ti,ci,a:B.tables[ti].c[ci].a};return bRedraw()}
+ const drop=t.closest('[data-drop]');if(drop&&BSEL)return bPlace(+drop.dataset.drop);
+ if(t.closest('[data-pool]')&&BSEL&&BSEL.ti>=0)return bRemoveSel()},true);
+document.addEventListener('change',e=>{const sl=e.target.closest('[data-bn]');if(!sl)return;const s=ACT.find(x=>x.id===aid).steps[order[aid][si]];const B=bState(s);B.tables[+sl.dataset.bn].n=sl.value;B.marks=[];bRedraw()});
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('#bld .ch');if(!c)return;const s=ACT.find(x=>x.id===aid).steps[order[aid][si]],B=bState(s);
+ BSEL=c.dataset.pa?{ti:-1,a:c.dataset.pa}:{ti:+c.dataset.ti,ci:+c.dataset.ci,a:B.tables[+c.dataset.ti].c[+c.dataset.ci].a};e.dataTransfer.setData('text/plain',BSEL.a);e.dataTransfer.effectAllowed='copyMove'});
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#bld [data-drop],#bld [data-pool]');if(d&&BSEL){e.preventDefault();document.querySelectorAll('.hov').forEach(x=>x!==d&&x.classList.remove('hov'));d.classList.add('hov')}});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#bld [data-drop],#bld [data-pool]');if(!d||!BSEL)return;e.preventDefault();if(d.dataset.pool)bRemoveSel();else bPlace(+d.dataset.drop)});
+document.addEventListener('dragend',()=>document.querySelectorAll('.hov').forEach(x=>x.classList.remove('hov')));
 
 /* ---------- Activities ---------- */
 const MCQ=(q,o,a,h,e)=>({t:'mcq',q,o,a,h,e}),MUL=(q,o,a,h,e)=>({t:'multi',q,o,a,h,e}),NUM=(q,a,h,e)=>({t:'num',q,a,h,e}),SEL=(q,rows,opts,h,e)=>({t:'sel',q,rows,opts,h,e});
@@ -303,7 +371,10 @@ const ACT=[
  MCQ('<b>BCNF:</b> which design fixes (DoctorID, VisitDate) → RoomNo?',['DoctorRoom ( DoctorID, VisitDate, RoomNo ), and RoomNo is removed from the visit table','Delete RoomNo completely','Room ( RoomNo ) only','Add RoomNo to Patient'],0,'The troublesome determinant becomes the key of a new table.','DoctorRoom has the key DoctorID + VisitDate, so its determinant is now a key. Each doctor’s room for a day is stored once.'),
  NUM('How many rows does <b>DoctorRoom</b> have?',3,'Count each different doctor-and-day pair.','D10 on 3-Mar-26, D20 on 10-Mar-26 and D10 on 17-Mar-26: 3 rows. The repeated room R1 is now stored once.'),
  MCQ('What are the columns of the final <b>Visit</b> table?',['Visit ( PatientNo, VisitDate, VisitTime, DoctorID, Diagnosis )','Visit ( PatientNo, PName, VisitDate, RoomNo )','Visit ( DoctorID, DName, RoomNo )','Visit ( PatientNo, VisitDate )'],0,'Remove PName, DName and RoomNo. Keep the links.','The key PatientNo + VisitDate, the facts that need the whole key, and DoctorID as a foreign key.'),
- NUM('How many tables are in the final <b>BCNF</b> design?',4,'Count Visit and the three new tables.','Patient, Doctor, DoctorRoom and Visit: 4 tables, linked by PatientNo and DoctorID.')]},
+ NUM('How many tables are in the final <b>BCNF</b> design?',4,'Count Visit and the three new tables.','Patient, Doctor, DoctorRoom and Visit: 4 tables, linked by PatientNo and DoctorID.'),
+ BLD('2NF',CV_COLS,C_NAMES,[CB.T1],[CB.P,CB.V2],'Only the partial dependency moves out. Copy its determinant into a new table and move what depends on it. The visit table keeps its two-part key.','2NF: Patient ( <u>PatientNo</u>, PName ) and Visit ( <u>PatientNo</u>*, <u>VisitDate</u>, VisitTime, DoctorID, DName, RoomNo, Diagnosis ). PatientNo stays in Visit as a foreign key.'),
+ BLD('3NF',CV_COLS,C_NAMES,[CB.P,CB.V2],[CB.P,CB.D,CB.V3],'Find the non-key attribute that decides another one. It becomes the key of a new table, and stays behind as a foreign key.','3NF: Patient, Doctor ( <u>DoctorID</u>, DName ) and Visit without DName. DoctorID stays in Visit as a foreign key.'),
+ BLD('BCNF',CV_COLS,C_NAMES,[CB.P,CB.D,CB.V3],[CB.P,CB.D,CB.DR,CB.VB],'Which determinant is not a candidate key? Make it the key of a new table together with what it decides.','BCNF: Patient, Doctor, DoctorRoom ( <u>DoctorID</u>, <u>VisitDate</u>, RoomNo ) and Visit ( <u>PatientNo</u>, <u>VisitDate</u>, VisitTime, DoctorID*, Diagnosis ).')],ord:[0,1,7,2,8,3,9,4,5,6]},
 {id:'D',name:'Tuition: Story to 1NF',c:'#e8731a',intro:'Case 2 begins. A new business, a new story. Read the <b>scenario</b> and the <b>rules</b> before you touch the table.',tab:T_STORY+T_RULES+T_UNF,steps:[
  MCQ('Read the scenario. Which statement is true at Pusat Tuisyen Cemerlang?',['A tutor teaches only one subject, but Mathematics can have several tutors','A student can take only one subject','Every subject has only one tutor','A tutor can teach any subject'],0,'Read the second paragraph and rules R5 and R6.','Each tutor is hired for one subject (R5), and a popular subject has several tutors (R6). This rule matters later for BCNF.'),
  MCQ('Which group of columns is the <b>repeating group</b> under each student?',['StudentID, SName, SchoolCode, SchoolName','SubjectCode, SubjectName, Fee, TutorID, EnrolDate','Only TutorID','There is no repeating group'],1,'Which columns get several lines under one StudentID?','S01 and S02 each enrol in two subjects, so the subject details repeat. The student and school details are written once.'),
@@ -330,7 +401,10 @@ const ACT=[
  MCQ('<b>BCNF:</b> which split fixes Enrolment?',['TutorSubject ( TutorID, SubjectCode ) and Enrolment ( StudentID, TutorID, EnrolDate )','Delete TutorID','Tutor ( TutorID ) and Enrolment ( StudentID, SubjectCode, EnrolDate )','Merge Enrolment with Subject'],0,'The troublesome determinant becomes the key of a new table.','TutorSubject records each tutor’s subject once. Enrolment keeps the student, the tutor and the date; the subject is found through the tutor.'),
  NUM('How many rows does <b>TutorSubject</b> have?',4,'Count the different tutors in the table.','T1, T2, T3 and T4: 4 rows. T1 → MAT is now stored once.'),
  MCQ('What is the primary key of the new <b>Enrolment ( StudentID, TutorID, EnrolDate )</b>?',['StudentID + TutorID','StudentID alone','TutorID alone','EnrolDate'],0,'Remember the alternate key you found in Case D.','StudentID + TutorID was already a candidate key. It now becomes the primary key.'),
- NUM('How many tables are in the final <b>BCNF</b> design?',5,'Student, School, Subject, and two more.','Student, School, Subject, TutorSubject and Enrolment: 5 tables.')]}
+ NUM('How many tables are in the final <b>BCNF</b> design?',5,'Student, School, Subject, and two more.','Student, School, Subject, TutorSubject and Enrolment: 5 tables.'),
+ BLD('2NF',TE_COLS,T_NAMES,[TBX.T1],[TBX.S2,TBX.Su,TBX.E2],'There are two partial dependencies, one on each part of the key. Each one gets its own table. SchoolName travels with SchoolCode for now.','2NF: Student ( <u>StudentID</u>, SName, SchoolCode, SchoolName ), Subject ( <u>SubjectCode</u>, SubjectName, Fee ) and Enrolment ( <u>StudentID</u>*, <u>SubjectCode</u>*, TutorID, EnrolDate ).'),
+ BLD('3NF',TE_COLS,T_NAMES,[TBX.S2,TBX.Su,TBX.E2],[TBX.S3,TBX.Sc,TBX.Su,TBX.E2],'Which 2NF table still has a chain through a non-key attribute? Split that one only.','3NF: SchoolName moves to School ( <u>SchoolCode</u>, SchoolName ). SchoolCode stays in Student as a foreign key.'),
+ BLD('BCNF',TE_COLS,T_NAMES,[TBX.S3,TBX.Sc,TBX.Su,TBX.E2],[TBX.S3,TBX.Sc,TBX.Su,TBX.TS,TBX.EB],'TutorID decides SubjectCode but is not a key. Give it its own table, then rebuild Enrolment with TutorID in place of SubjectCode.','BCNF: TutorSubject ( <u>TutorID</u>, SubjectCode* ) and Enrolment ( <u>StudentID</u>*, <u>TutorID</u>*, EnrolDate ). Five tables in total.')],ord:[0,7,1,8,2,3,9,4,5,6]}
 ];
 const totalSteps=()=>ACT.reduce((n,a)=>n+a.steps.length,0);
 const st=(id,i)=>(S.st[id]&&S.st[id][i])||null;
@@ -339,7 +413,7 @@ const actDone=a=>doneCnt(a)===a.steps.length;
 const allDone=()=>ACT.every(actDone);
 
 /* ---------- XP and ranks ---------- */
-const RANKS=[[0,'Rookie'],[180,'Analyst'],[440,'Inspector'],[680,'Chief Detective']];
+const RANKS=[[0,'Rookie'],[200,'Analyst'],[500,'Inspector'],[780,'Chief Detective']];
 const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
 function gain(n){S.xp+=n;save();const e=$('#xp');e.textContent='+'+n+' XP';e.style.display='block';clearTimeout(gain.t);gain.t=setTimeout(()=>e.style.display='none',1300)}
 
@@ -362,7 +436,7 @@ function dashView(){const dn=ACT.reduce((n,a)=>n+doneCnt(a),0),tt=totalSteps(),p
  <div>${allDone()?'<span class="stamp">CASE SOLVED</span> ':''}${allDone()?`<button class="b" id="snd">${S.sent?'Send again':'Send my results'}</button>`:''}<button class="b2" id="rst">Reset progress</button></div></div><div class="bdex">${dex(96,allDone()?'joy':'')}<div class="bub"><span class="who">DEX</span>${allDone()?'All cases closed!':dn?'Keep going, detective!':'Pick a case to start.'}</div></div></div>
  ${bubble(allDone()?'Every case is closed. Excellent work. Check the leaderboard.':'Cases A to C are the clinic, D to F are the tuition centre. Always start by reading the story and the rules. Work in order. If an answer is wrong I will give a hint, but never the answer, so keep trying.')}
  <div class="grid">${ACT.map(a=>{const d=doneCnt(a),n=a.steps.length;return `<button class="card" style="--c:${a.c}" data-open="${a.id}"><span class="ic">${a.id}</span><h3>${esc(a.name)}</h3><span class="mu">${d} / ${n} clues</span><span class="pill ${d===n?'ok':''}">${d===n?'Solved':d?'In progress':'Open case'}</span></button>`}).join('')}</div>`}
-function openAct(id){aid=id;view='act';const a=ACT.find(x=>x.id===id);if(!order[id])order[id]=a.shuffle?shuf(a.steps.map((_,i)=>i)):a.steps.map((_,i)=>i);
+function openAct(id){aid=id;view='act';const a=ACT.find(x=>x.id===id);if(!order[id])order[id]=a.ord?a.ord.slice():a.shuffle?shuf(a.steps.map((_,i)=>i)):a.steps.map((_,i)=>i);
  const first=order[id].findIndex(k=>!(st(id,k)&&st(id,k).ok));si=first<0?0:first;mood='';lastFb='';render()}
 function actView(){const a=ACT.find(x=>x.id===aid),o=order[aid],k=o[si],s=a.steps[k],cur=st(aid,k),ok=cur&&cur.ok;
  const path=`<ol class="path">${o.map((kk,i)=>{const c=st(aid,kk);return `<li class="${c&&c.ok?'done':i===si?'now':''}"><button data-step="${i}" aria-label="Clue ${i+1}"><span class="node">${c&&c.ok?'✓':i+1}</span></button></li>`}).join('')}</ol>`;
@@ -372,6 +446,7 @@ function stepBody(s,k,ok){const sv=(st(aid,k)||{}).v;
  if(s.t==='mcq'){const idx=(s.sh||(s.sh=shuf(s.o.map((_,i)=>i))));return idx.map(i=>`<button class="opt ${ok&&i===s.a?'right':''}" data-o="${i}" ${ok?'disabled':''}>${esc(s.o[i])}</button>`).join('')}
  if(s.t==='multi'){return s.o.map((x,i)=>`<label class="tg ${ok&&s.a.includes(i)?'right':''}"><input type="checkbox" data-c="${i}" ${ok&&s.a.includes(i)?'checked':''} ${ok?'disabled':''}>${esc(x)}</label>`).join('')}
  if(s.t==='num'){return `<input type="text" id="nv" inputmode="numeric" style="width:120px" ${ok?'value="'+s.a+'" disabled':''}>`}
+ if(s.t==='build'){return bView(s,ok)}
  if(s.t==='sel'){return s.rows.map((r,i)=>`<div class="rowq ${ok?'right':''}"><span>${esc(r.l)}</span><select data-r="${i}" ${ok?'disabled':''}><option value="">Choose…</option>${s.opts.map((x,j)=>`<option value="${j}" ${ok&&j===r.a?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`).join('')}}
 document.addEventListener('click',e=>{const t=e.target.closest('button,label');if(!t||view!=='act')return;
  if(t.dataset&&t.dataset.step!==undefined){si=+t.dataset.step;mood='';lastFb='';render();return}
@@ -382,6 +457,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,label');i
  if(t.id==='chk'){let right=false,wrongRows=[];
   if(s.t==='multi'){const sel=[...document.querySelectorAll('[data-c]:checked')].map(x=>+x.dataset.c).sort();right=JSON.stringify(sel)===JSON.stringify(s.a.slice().sort())}
   if(s.t==='num'){right=($('#nv').value.trim()===String(s.a))}
+  if(s.t==='build'){const r=bCheck(s);right=r.right;s._sum=r.sum}
   if(s.t==='sel'){const sels=[...document.querySelectorAll('[data-r]')];sels.forEach((x,i)=>{if(x.value===''||+x.value!==s.rows[i].a)wrongRows.push(i)});right=!wrongRows.length;if(!right){sels.forEach((x,i)=>x.closest('.rowq').classList.toggle('wrong',wrongRows.includes(i)));if(sels.some(x=>x.value==='')){toast('Answer every row first.');return}}}
   if(s.t==='multi'&&!document.querySelector('[data-c]:checked')){toast('Tick at least one option.');return}
   if(s.t==='num'&&!$('#nv').value.trim()){toast('Type a number first.');return}
@@ -393,12 +469,13 @@ function grade(s,k,right,btn){const a=ACT.find(x=>x.id===aid);const cur=S.st[aid
   streak=c.tries===1?streak+1:0;mood='joy';lastFb=`<div class="card fb good"><div class="verdict">${dex(40,'joy')}<b style="color:var(--A)">Correct</b>${streak>1?`<span class="streak">${streak} in a row</span>`:''}</div>${s.e}</div>`;save();
   render();if(window.confetti)confetti(c.tries===1?60:30)}
  else{if(c.tries===1)S.tot++;streak=0;mood='oops';save();
-  const hint=c.tries>=2?s.h:'Not quite. Read the clue again and have another go.';
+  const hint=s.t==='build'?`${s._sum} Fix the tables marked orange or pink.${c.tries>=2?'<br><b>Hint:</b> '+s.h:''}`:c.tries>=2?s.h:'Not quite. Read the clue again and have another go.';
   if(s.t==='mcq'){document.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.o!==s.a)x.classList.remove('wrong')});btn.classList.add('wrong');btn.disabled=true}
   lastFb=`<div class="card fb bad"><div class="verdict">${dex(40,'oops')}<b style="color:var(--R)">Not yet</b></div>${hint}</div>`;
   const keepSel=s.t==='multi'?[...document.querySelectorAll('[data-c]:checked')].map(x=>x.dataset.c):null;
   const rows=s.t==='sel'?[...document.querySelectorAll('[data-r]')].map(x=>x.value):null;const wr=s.t==='sel'?[...document.querySelectorAll('.rowq.wrong')].map(x=>[...x.parentNode.children].indexOf(x)):null;const nv=s.t==='num'?$('#nv').value:null;const dis=s.t==='mcq'?[...document.querySelectorAll('.opt:disabled')].map(x=>x.dataset.o):null;
   const dxEl=document.querySelector('.dx');if(dxEl){dxEl.className='dx oops';dxEl.querySelector('svg').outerHTML=dex(64,'oops');dxEl.querySelector('.bub').innerHTML='<span class="who">DEX</span>Hmm, that does not fit the evidence. Try again.'}
+  if(s.t==='build')bRedraw();
   $('#fb').innerHTML=lastFb;
   document.getElementById('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function resView(){const a=ACT.find(x=>x.id===aid);return resView0(a)+phaseView(a.id)}
